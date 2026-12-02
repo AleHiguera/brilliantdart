@@ -4,6 +4,7 @@ import 'package:brilliant_mobile/datos_salon_fama.dart';
 import 'package:brilliant_mobile/fondo_app.dart';
 import 'package:brilliant_mobile/podio_salon_fama.dart';
 import 'package:brilliant_mobile/texto_elo_salon.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Fondo dorado de la fila de quien consulta.
 const Color colorFilaMia = Color(0xFFFFF4D1);
@@ -63,7 +64,7 @@ class FilaSalonFama extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
-                    color: medalla?.texto ?? const Color(0xFF8A8577),
+                    color: medalla?.texto ?? ColoresTexto.salonFama,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -125,7 +126,7 @@ class SeparadorSalonFama extends StatelessWidget {
               height: 1,
               fontWeight: FontWeight.w900,
               letterSpacing: 4,
-              color: Color(0xFF8A8577),
+              color: ColoresTexto.salonFama,
             ),
           ),
         ),

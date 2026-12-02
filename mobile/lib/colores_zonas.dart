@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:brilliant_mobile/paleta_atardecer.dart';
 import 'package:brilliant_mobile/tema_mapa.dart';
 import 'package:brilliantdart/tipoo.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 const Map<TipoZona, Color> coloresZonas = {
   TipoZona.azul: Color(0xFF2196F3),
@@ -79,7 +80,7 @@ ButtonStyle estiloBotonPrincipal([BuildContext? context]) =>
       backgroundColor: Colors.black,
       foregroundColor: Colors.white,
       disabledBackgroundColor: _bordeDelTema(context),
-      disabledForegroundColor: Colors.black38,
+      disabledForegroundColor: ColoresTexto.tenue,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
@@ -90,7 +91,7 @@ ButtonStyle estiloBotonElevadoPrincipal([BuildContext? context]) =>
       backgroundColor: Colors.black,
       foregroundColor: Colors.white,
       disabledBackgroundColor: _bordeDelTema(context),
-      disabledForegroundColor: Colors.black38,
+      disabledForegroundColor: ColoresTexto.tenue,
       elevation: 2,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

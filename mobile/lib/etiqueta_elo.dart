@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// El ELO de un jugador junto a su nombre: «ELO 1016».
 class EtiquetaElo extends StatelessWidget {
@@ -45,7 +46,7 @@ class CambioElo extends StatelessWidget {
       ? const Color(0xFF1E6B23)
       : cambio < 0
       ? const Color(0xFFB3261E)
-      : Colors.black54;
+      : ColoresTexto.secundario;
 
   @override
   Widget build(BuildContext context) {

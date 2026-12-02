@@ -95,3 +95,37 @@ class FondoApp extends StatelessWidget {
     );
   }
 }
+
+/// La tarjeta blanca donde van los formularios (inicio de sesión, crear
+/// cuenta). Sin ella, las letras sueltas quedaban encima del dibujo y no se
+/// leían bien.
+class TarjetaFormulario extends StatelessWidget {
+  const TarjetaFormulario({super.key, required this.children});
+
+  final List<Widget> children;
+
+  /// Qué tan blanca es: casi opaca, para leerse, pero deja ver el dibujo.
+  static const Color relleno = Color(0xEBFFFFFF);
+
+  @override
+  Widget build(BuildContext context) {
+    // Es un Material (no una caja pintada) para que lo que va adentro,
+    // como el «Servidor» desplegable, muestre su efecto al tocarlo.
+    return Material(
+      key: const Key('tarjeta-formulario'),
+      color: relleno,
+      elevation: 2,
+      shadowColor: const Color(0x33000000),
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+  }
+}

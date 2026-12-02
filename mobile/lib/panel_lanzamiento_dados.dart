@@ -8,6 +8,7 @@ import 'package:brilliant_mobile/colores_zonas.dart';
 import 'package:brilliant_mobile/historial_dados_view.dart';
 import 'package:brilliant_mobile/paneles_juego.dart';
 import 'package:brilliant_mobile/sonidos.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 class PanelLanzamientoDados extends StatefulWidget {
   const PanelLanzamientoDados({
@@ -245,7 +246,7 @@ class _PanelLanzamientoDadosState extends State<PanelLanzamientoDados>
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.black54,
+              color: ColoresTexto.secundario,
             ),
           ),
           const SizedBox(height: 4),
@@ -374,7 +375,10 @@ class _DadoAnimado extends StatelessWidget {
         children: [
           Text(
             '$nombre: ${valor ?? '—'}',
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 12,
+              color: ColoresTexto.secundario,
+            ),
           ),
           const SizedBox(height: 6),
           AnimatedBuilder(
@@ -432,7 +436,11 @@ class _CaraDado extends StatelessWidget {
       ),
       child: valor == null
           ? const Center(
-              child: Icon(Icons.question_mark, size: 22, color: Colors.black38),
+              child: Icon(
+                Icons.question_mark,
+                size: 22,
+                color: ColoresTexto.tenue,
+              ),
             )
           : GridView.builder(
               physics: const NeverScrollableScrollPhysics(),

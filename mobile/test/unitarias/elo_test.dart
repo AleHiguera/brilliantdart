@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'package:brilliant_mobile/colores_texto.dart';
 import 'package:brilliant_mobile/etiqueta_elo.dart';
 import 'package:brilliant_mobile/partida_compartida.dart';
 import 'package:brilliant_mobile/servicio_auth.dart';
@@ -353,7 +354,7 @@ void main() {
     test('Ganar en verde, perder en rojo, sin cambio en gris', () {
       expect(CambioElo.color(5), const Color(0xFF1E6B23));
       expect(CambioElo.color(-5), const Color(0xFFB3261E));
-      expect(CambioElo.color(0), Colors.black54);
+      expect(CambioElo.color(0), ColoresTexto.secundario);
     });
   });
 }

@@ -3,6 +3,7 @@ import 'package:brilliantdart/leyenda_reglas.dart';
 import 'package:brilliantdart/marcas_zonas.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
 import 'package:brilliant_mobile/marca_zona_chip.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Las reglas del mapa junto al tablero: un cuadro del color de cada zona con
 /// el signo de su regla adentro. Al dejar el dedo encima se lee la regla.
@@ -140,7 +141,7 @@ class _ZonasDelMapaState extends State<_ZonasDelMapa> {
           const Text(
             PanelReglas.ayudaResaltar,
             key: Key('reglas-ayuda-resaltar'),
-            style: TextStyle(fontSize: 11, color: Colors.black54),
+            style: TextStyle(fontSize: 11, color: ColoresTexto.secundario),
           ),
         ],
       ],

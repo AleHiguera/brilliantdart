@@ -4,6 +4,7 @@ import 'package:brilliantdart/mapa.dart';
 import 'package:brilliantdart/tablero_texto.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
 import 'package:brilliant_mobile/tabla_puntos_partida.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Al terminar la partida, el tablero de cada jugador tal como quedó, el
 /// propio incluido. Van en el orden de la clasificación; quien abandonó sin
@@ -148,7 +149,10 @@ class _TarjetaTablero extends StatelessWidget {
           ),
           Text(
             detalle,
-            style: const TextStyle(fontSize: 11, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 11,
+              color: ColoresTexto.secundario,
+            ),
           ),
           const SizedBox(height: 4),
           TableroMini(mapa: mapa, numeros: numeros),

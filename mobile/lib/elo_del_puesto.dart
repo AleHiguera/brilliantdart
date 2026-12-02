@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:brilliant_mobile/datos_sala.dart';
 import 'package:brilliant_mobile/etiqueta_elo.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// La línea de ELO de un jugador en la tabla final: con cuánto llegó, en
 /// cuánto quedó y cuánto subió o bajó. Por ejemplo «ELO 1000 → 1017  +17».
@@ -28,7 +29,7 @@ class EloDelPuesto extends StatelessWidget {
         children: [
           const Text(
             'ELO ',
-            style: TextStyle(fontSize: 11, color: Colors.black54),
+            style: TextStyle(fontSize: 11, color: ColoresTexto.secundario),
           ),
           Text(
             '${resultado.antes} → ${resultado.despues}',

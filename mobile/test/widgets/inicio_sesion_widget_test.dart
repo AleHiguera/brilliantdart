@@ -1,10 +1,13 @@
 import 'dart:convert';
 
 import 'package:brilliant_mobile/almacen_pestana.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
+import 'package:brilliant_mobile/fondo_app.dart';
 import 'package:brilliant_mobile/latido_sesion.dart';
 import 'package:brilliant_mobile/main.dart';
 import 'package:brilliant_mobile/servicio_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -537,6 +540,8 @@ void main() {
 
   group('Widgets: registro', () {
     Future<void> abrirRegistro(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(const Key('login-crear-cuenta')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('login-crear-cuenta')));
       await tester.pumpAndSettle();
     }
@@ -641,6 +646,122 @@ void main() {
         findsOneWidget,
       );
       expect(marcado(tester, 'registro-nombre'), isTrue);
+    });
+  });
+
+  group('Widgets: letras legibles en inicio de sesión y registro', () {
+    /// [texto] está dentro de la tarjeta blanca del formulario.
+    Finder enTarjeta(String texto) => find.descendant(
+      of: find.byKey(const Key('tarjeta-formulario')),
+      matching: find.text(texto),
+    );
+
+    /// El color con que de verdad se pinta [texto] en la pantalla.
+    Color? colorPintado(WidgetTester tester, String texto) => tester
+        .renderObject<RenderParagraph>(
+          find
+              .descendant(
+                of: find.text(texto),
+                matching: find.byType(RichText),
+                matchRoot: true,
+              )
+              .first,
+        )
+        .text
+        .style
+        ?.color;
+
+    testWidgets('En el inicio de sesión todo va sobre la tarjeta blanca', (
+      tester,
+    ) async {
+      await tester.pumpWidget(BrilliantApp(auth: authFalso()));
+
+      for (final texto in [
+        'Inicia sesión',
+        'Entra con tu cuenta del registro de clientes para jugar.',
+        'Usuario',
+        'PIN (4 números)',
+        '0/4',
+        'Servidor',
+        'https://servidor:8443',
+        'Entrar',
+        '¿No tienes cuenta? Crear cuenta',
+      ]) {
+        expect(enTarjeta(texto), findsOneWidget, reason: texto);
+      }
+    });
+
+    testWidgets('Al crear cuenta todo va sobre la tarjeta blanca', (
+      tester,
+    ) async {
+      await tester.pumpWidget(BrilliantApp(auth: authFalso()));
+      await tester.ensureVisible(find.byKey(const Key('login-crear-cuenta')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('login-crear-cuenta')));
+      await tester.pumpAndSettle();
+
+      for (final texto in [
+        'Crea tu cuenta para guardar tu acceso al juego.',
+        'Usuario',
+        'Nombre',
+        'Correo electrónico',
+        'PIN (4 números)',
+        'Repite el PIN',
+        'Crear cuenta',
+      ]) {
+        expect(enTarjeta(texto), findsWidgets, reason: texto);
+      }
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('tarjeta-formulario')),
+          matching: find.text('0/4'),
+        ),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('La tarjeta es casi opaca para que no se vea el dibujo', (
+      tester,
+    ) async {
+      await tester.pumpWidget(BrilliantApp(auth: authFalso()));
+      final tarjeta = tester.widget<Material>(
+        find.byKey(const Key('tarjeta-formulario')),
+      );
+
+      expect(tarjeta.color, TarjetaFormulario.relleno);
+      expect(TarjetaFormulario.relleno.a, greaterThanOrEqualTo(0.9));
+    });
+
+    testWidgets('El «0/4» del PIN y la explicación van en gris oscuro', (
+      tester,
+    ) async {
+      await tester.pumpWidget(BrilliantApp(auth: authFalso()));
+
+      expect(colorPintado(tester, '0/4'), ColoresTexto.secundario);
+      expect(
+        colorPintado(
+          tester,
+          'Entra con tu cuenta del registro de clientes para jugar.',
+        ),
+        ColoresTexto.secundario,
+      );
+      expect(
+        colorPintado(tester, 'https://servidor:8443'),
+        ColoresTexto.secundario,
+      );
+    });
+
+    testWidgets('Las pistas de los campos van en el gris tenue', (
+      tester,
+    ) async {
+      await tester.pumpWidget(BrilliantApp(auth: authFalso()));
+      final tema = Theme.of(tester.element(find.text('Inicia sesión')));
+
+      expect(tema.inputDecorationTheme.hintStyle?.color, ColoresTexto.tenue);
+      expect(
+        tema.inputDecorationTheme.counterStyle?.color,
+        ColoresTexto.secundario,
+      );
     });
   });
 }

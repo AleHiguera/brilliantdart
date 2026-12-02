@@ -160,6 +160,8 @@ void main() {
       await tester.pumpAndSettle();
       await comprobarBarra(tester);
 
+      await tester.ensureVisible(find.textContaining('Crear cuenta'));
+      await tester.pump();
       await tester.tap(find.textContaining('Crear cuenta'));
       await tester.pumpAndSettle();
       expect(find.text('Crear cuenta'), findsWidgets);

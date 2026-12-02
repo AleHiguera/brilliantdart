@@ -6,6 +6,7 @@ import 'package:brilliantdart/mapa.dart';
 import 'package:brilliant_mobile/colores_zonas.dart' as estilo;
 import 'package:brilliant_mobile/servicio_partidas.dart';
 import 'package:brilliant_mobile/vista_mapa.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 class TarjetaCodigo extends StatelessWidget {
   const TarjetaCodigo({super.key, required this.codigo});
@@ -53,7 +54,7 @@ class TarjetaCodigo extends StatelessWidget {
           ),
           const Text(
             'Compártelo con los demás jugadores.',
-            style: TextStyle(fontSize: 13, color: Colors.black54),
+            style: TextStyle(fontSize: 13, color: ColoresTexto.secundario),
           ),
         ],
       ),
@@ -117,7 +118,10 @@ class TarjetaJugadores extends StatelessWidget {
           Text(
             '$ocupados de ${sala.capacidad} espacios ocupados',
             key: const Key('sala-ocupados'),
-            style: const TextStyle(fontSize: 13, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 13,
+              color: ColoresTexto.secundario,
+            ),
           ),
           const SizedBox(height: 6),
           for (final jugador in sala.jugadores)
@@ -134,11 +138,15 @@ class TarjetaJugadores extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
-                  Icon(Icons.person_outline, size: 20, color: Colors.black38),
+                  Icon(
+                    Icons.person_outline,
+                    size: 20,
+                    color: ColoresTexto.tenue,
+                  ),
                   SizedBox(width: 10),
                   Text(
                     'Espacio libre',
-                    style: TextStyle(color: Colors.black45),
+                    style: TextStyle(color: ColoresTexto.tenue),
                   ),
                 ],
               ),
@@ -217,7 +225,7 @@ class _FilaJugador extends StatelessWidget {
                   key: Key('estado-$usuario'),
                   texto: 'Esperando',
                   fondo: const Color(0xFFEDEDE8),
-                  color: Colors.black54,
+                  color: ColoresTexto.secundario,
                 ),
         ],
       ),

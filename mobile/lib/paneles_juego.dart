@@ -9,6 +9,7 @@ import 'package:brilliant_mobile/tema_mapa.dart';
 import 'package:brilliantdart/validador_anclas.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
 import 'package:brilliant_mobile/historial_dados_view.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Tarjeta de preparación: rueda de progreso, números usados y Comenzar.
 class PanelPreparacion extends StatelessWidget {
@@ -85,7 +86,7 @@ class PanelPreparacion extends StatelessWidget {
                           fontSize: 12,
                           color: puedeIniciar
                               ? const Color(0xFF1E6B23)
-                              : Colors.black54,
+                              : ColoresTexto.secundario,
                         ),
                       ),
                     ),
@@ -295,7 +296,7 @@ class SelectorValorInicial extends StatelessWidget {
           SizedBox(height: 2),
           Text(
             'Si ya está en otra celda inicial, se moverá aquí.',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(fontSize: 12, color: ColoresTexto.secundario),
           ),
         ],
       ),
@@ -394,7 +395,7 @@ class _OpcionNumero extends StatelessWidget {
                       ? Colors.white70
                       : enOtraCelda
                       ? const Color(0xFF7A5C00)
-                      : Colors.black45,
+                      : ColoresTexto.tenue,
                 ),
               ),
             ],
@@ -579,7 +580,7 @@ class PanelFinPartida extends StatelessWidget {
             const Text(
               'El tablero está completo. Ya no puedes lanzar los dados.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(fontSize: 12, color: ColoresTexto.secundario),
             ),
             const SizedBox(height: 12),
             FilledButton.icon(

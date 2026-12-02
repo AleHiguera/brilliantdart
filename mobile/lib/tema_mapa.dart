@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:brilliant_mobile/paleta_atardecer.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Lo que se mueve detrás del tablero de un mapa con temática.
 enum ParticulasMapa {
@@ -55,7 +56,7 @@ class TemaMapa {
     this.particulas = ParticulasMapa.ninguna,
     this.indicador = IndicadorIniciales.rueda,
     this.icono,
-    this.colorIcono = Colors.black54,
+    this.colorIcono = ColoresTexto.secundario,
     this.colorCielo = const Color(0xFFF7B98A),
   });
 

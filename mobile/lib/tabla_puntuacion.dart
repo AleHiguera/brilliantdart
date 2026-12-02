@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:brilliantdart/tablero.dart';
 import 'package:brilliantdart/tipoo.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 class TablaPuntuacion extends StatelessWidget {
   const TablaPuntuacion({super.key, required this.tablero});
@@ -126,7 +127,10 @@ class TablaPuntuacion extends StatelessWidget {
             child: Text(
               '$hechas/${zonas.length}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 10, color: Colors.black54),
+              style: const TextStyle(
+                fontSize: 10,
+                color: ColoresTexto.secundario,
+              ),
             ),
           ),
           SizedBox(
@@ -137,7 +141,7 @@ class TablaPuntuacion extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: puntos > 0 ? Colors.black : Colors.black38,
+                color: puntos > 0 ? Colors.black : ColoresTexto.tenue,
               ),
             ),
           ),

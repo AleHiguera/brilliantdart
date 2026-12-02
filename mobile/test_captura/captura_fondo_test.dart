@@ -134,6 +134,16 @@ void main() {
     await guardar(tester, clave, 'fondo_login');
   });
 
+  testWidgets('registro', (tester) async {
+    final clave = await mostrar(
+      tester,
+      BrilliantApp(auth: auth(conSesion: false)),
+    );
+    await tester.tap(find.byKey(const Key('login-crear-cuenta')));
+    await esperar(tester);
+    await guardar(tester, clave, 'fondo_registro');
+  });
+
   testWidgets('tablero', (tester) async {
     final clave = await mostrar(tester, const BrilliantApp());
     await tester.tap(find.byKey(const Key('map-option-1')));

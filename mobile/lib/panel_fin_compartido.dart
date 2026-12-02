@@ -7,6 +7,7 @@ import 'package:brilliant_mobile/datos_sala.dart';
 import 'package:brilliant_mobile/elo_del_puesto.dart';
 import 'package:brilliant_mobile/tabla_puntos_partida.dart';
 import 'package:brilliant_mobile/tableros_finales.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// La pantalla final, igual para todos: quién ganó, por qué terminó, la
 /// clasificación de todos los jugadores y cómo quedó el tablero de cada uno.
@@ -114,7 +115,7 @@ class PanelFinCompartido extends StatelessWidget {
           Icon(
             _gane ? Icons.emoji_events : Icons.flag_outlined,
             size: 34,
-            color: _gane ? const Color(0xFF7A5C00) : Colors.black54,
+            color: _gane ? const Color(0xFF7A5C00) : ColoresTexto.secundario,
           ),
           const SizedBox(height: 6),
           Text(
@@ -142,7 +143,10 @@ class PanelFinCompartido extends StatelessWidget {
             _motivo,
             key: const Key('fin-motivo'),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 12,
+              color: ColoresTexto.secundario,
+            ),
           ),
           if (resultadosElo[usuario] case final mio?)
             CelebracionElo(key: const Key('celebracion-elo'), resultado: mio),
@@ -370,7 +374,7 @@ class PanelTableroLleno extends StatelessWidget {
           const Text(
             'La partida sigue hasta que alguien llegue a la meta '
             'o todos llenen su tablero.',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(fontSize: 12, color: ColoresTexto.secundario),
           ),
         ],
       ),

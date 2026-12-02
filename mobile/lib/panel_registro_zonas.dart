@@ -3,6 +3,7 @@ import 'package:brilliantdart/nombres_zonas.dart';
 import 'package:brilliantdart/registro_zonas.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
 import 'package:brilliant_mobile/tabla_puntos_partida.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Quién llenó cada zona en la partida, en qué ronda, qué lugar ganó y cuántos
 /// puntos le dio. Lo más reciente va arriba.
@@ -42,7 +43,7 @@ class PanelRegistroZonas extends StatelessWidget {
               child: Text(
                 'Nadie ha llenado una zona todavía.',
                 key: Key('registro-zonas-vacio'),
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+                style: TextStyle(fontSize: 12, color: ColoresTexto.secundario),
               ),
             )
           else
@@ -121,7 +122,7 @@ class _FilaZona extends StatelessWidget {
                       'Ronda ${entrada.ronda}',
                       style: const TextStyle(
                         fontSize: 11,
-                        color: Colors.black54,
+                        color: ColoresTexto.secundario,
                       ),
                     ),
                     Text(

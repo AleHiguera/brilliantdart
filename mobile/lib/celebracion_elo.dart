@@ -7,6 +7,7 @@ import 'package:brilliant_mobile/decoraciones.dart';
 import 'package:brilliant_mobile/etiqueta_elo.dart';
 import 'package:brilliant_mobile/lluvia_monedas.dart';
 import 'package:brilliant_mobile/pintores_npc.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Al terminar la partida, cómo me fue en el ELO, con animación: si subió,
 /// brotan monedas y el número sube contando; si bajó, un personajito triste
@@ -168,7 +169,10 @@ class _CelebracionEloState extends State<CelebracionElo>
                     children: [
                       const TextSpan(
                         text: 'ELO ',
-                        style: TextStyle(fontSize: 13, color: Colors.black54),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: ColoresTexto.secundario,
+                        ),
                       ),
                       TextSpan(
                         text: '$valor',

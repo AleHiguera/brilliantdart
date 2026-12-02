@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:brilliantdart/historial_dados.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Los lanzamientos de dados de la partida. Se despliega y se oculta tocando
 /// su título, para dejar lugar a lo demás cuando no se está mirando.
@@ -83,12 +84,19 @@ class _HistorialDadosViewState extends State<HistorialDadosView> {
               padding: EdgeInsets.only(top: 12, bottom: 6),
               child: Row(
                 children: [
-                  Icon(Icons.casino_outlined, size: 18, color: Colors.black38),
+                  Icon(
+                    Icons.casino_outlined,
+                    size: 18,
+                    color: ColoresTexto.tenue,
+                  ),
                   SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       'Sin lanzamientos',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: ColoresTexto.secundario,
+                      ),
                     ),
                   ),
                 ],

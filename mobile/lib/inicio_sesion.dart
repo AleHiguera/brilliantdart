@@ -6,6 +6,7 @@ import 'package:brilliant_mobile/cuadro_error.dart';
 import 'package:brilliant_mobile/errores_formulario.dart';
 import 'package:brilliant_mobile/registro.dart';
 import 'package:brilliant_mobile/servicio_auth.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Pide usuario y PIN y los comprueba contra el servidor de cuentas antes de
 /// dejar jugar. Al entrar se abre [siguiente] en lugar de esta pantalla.
@@ -123,121 +124,128 @@ class _InicioSesionPageState extends State<InicioSesionPage> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                   children: [
-                    Row(
+                    TarjetaFormulario(
                       children: [
-                        for (final color in estilo.coloresZonas.values)
-                          Container(
-                            width: 16,
-                            height: 16,
-                            margin: const EdgeInsets.only(right: 4),
-                            decoration: BoxDecoration(
-                              color: color,
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
-                                color: Colors.black26,
-                                width: 0.5,
+                        Row(
+                          children: [
+                            for (final color in estilo.coloresZonas.values)
+                              Container(
+                                width: 16,
+                                height: 16,
+                                margin: const EdgeInsets.only(right: 4),
+                                decoration: BoxDecoration(
+                                  color: color,
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(
+                                    color: Colors.black26,
+                                    width: 0.5,
+                                  ),
+                                ),
                               ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Inicia sesión',
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Entra con tu cuenta del registro de clientes para jugar.',
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(color: ColoresTexto.secundario),
+                        ),
+                        const SizedBox(height: 24),
+                        TextFormField(
+                          key: const Key('login-usuario'),
+                          controller: _usuario,
+                          enabled: !_enviando,
+                          autofillHints: const [AutofillHints.username],
+                          textInputAction: TextInputAction.next,
+                          decoration: decoracionCampo(
+                            'Usuario',
+                            conError: _camposConError.contains('usuario'),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          key: const Key('login-pin'),
+                          controller: _pin,
+                          enabled: !_enviando,
+                          obscureText: true,
+                          keyboardType: TextInputType.number,
+                          maxLength: 4,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          autofillHints: const [AutofillHints.password],
+                          decoration: decoracionCampo(
+                            'PIN (4 números)',
+                            conError: _camposConError.contains('pin'),
+                          ),
+                          onFieldSubmitted: (_) => _entrar(),
+                        ),
+                        ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: const Text('Servidor'),
+                          subtitle: Text(
+                            _servidor.text,
+                            style: const TextStyle(
+                              color: ColoresTexto.secundario,
                             ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Inicia sesión',
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Entra con tu cuenta del registro de clientes para jugar.',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyLarge?.copyWith(color: Colors.black54),
-                    ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      key: const Key('login-usuario'),
-                      controller: _usuario,
-                      enabled: !_enviando,
-                      autofillHints: const [AutofillHints.username],
-                      textInputAction: TextInputAction.next,
-                      decoration: decoracionCampo(
-                        'Usuario',
-                        conError: _camposConError.contains('usuario'),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      key: const Key('login-pin'),
-                      controller: _pin,
-                      enabled: !_enviando,
-                      obscureText: true,
-                      keyboardType: TextInputType.number,
-                      maxLength: 4,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      autofillHints: const [AutofillHints.password],
-                      decoration: decoracionCampo(
-                        'PIN (4 números)',
-                        conError: _camposConError.contains('pin'),
-                      ),
-                      onFieldSubmitted: (_) => _entrar(),
-                    ),
-                    ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      title: const Text('Servidor'),
-                      subtitle: Text(
-                        _servidor.text,
-                        style: const TextStyle(color: Colors.black54),
-                      ),
-                      children: [
-                        TextFormField(
-                          key: const Key('login-servidor'),
-                          controller: _servidor,
-                          enabled: !_enviando,
-                          keyboardType: TextInputType.url,
-                          decoration: decoracionCampo(
-                            'Dirección del servidor',
-                            pista: 'https://192.168.1.5:$puertoServidorWeb',
-                            conError: _camposConError.contains('servidor'),
+                          children: [
+                            TextFormField(
+                              key: const Key('login-servidor'),
+                              controller: _servidor,
+                              enabled: !_enviando,
+                              keyboardType: TextInputType.url,
+                              decoration: decoracionCampo(
+                                'Dirección del servidor',
+                                pista: 'https://192.168.1.5:$puertoServidorWeb',
+                                conError: _camposConError.contains('servidor'),
+                              ),
+                              onChanged: (_) => setState(() {}),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                        ),
+                        if (_aviso case final aviso?) ...[
+                          const SizedBox(height: 8),
+                          AvisoSesion(aviso),
+                        ],
+                        if (_errores.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          CuadroError(
+                            key: const Key('login-error'),
+                            mensajes: _errores,
                           ),
-                          onChanged: (_) => setState(() {}),
+                        ],
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          key: const Key('login-entrar'),
+                          onPressed: _enviando ? null : _entrar,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: _enviando
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text('Entrar'),
+                          ),
                         ),
                         const SizedBox(height: 8),
+                        TextButton(
+                          key: const Key('login-crear-cuenta'),
+                          onPressed: _enviando ? null : _abrirRegistro,
+                          child: const Text('¿No tienes cuenta? Crear cuenta'),
+                        ),
                       ],
-                    ),
-                    if (_aviso case final aviso?) ...[
-                      const SizedBox(height: 8),
-                      AvisoSesion(aviso),
-                    ],
-                    if (_errores.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      CuadroError(
-                        key: const Key('login-error'),
-                        mensajes: _errores,
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      key: const Key('login-entrar'),
-                      onPressed: _enviando ? null : _entrar,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: _enviando
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text('Entrar'),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      key: const Key('login-crear-cuenta'),
-                      onPressed: _enviando ? null : _abrirRegistro,
-                      child: const Text('¿No tienes cuenta? Crear cuenta'),
                     ),
                   ],
                 ),
@@ -270,7 +278,11 @@ class AvisoSesion extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline, size: 20, color: Colors.black54),
+          const Icon(
+            Icons.info_outline,
+            size: 20,
+            color: ColoresTexto.secundario,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

@@ -7,6 +7,7 @@ import 'package:brilliant_mobile/fondo_app.dart';
 import 'package:brilliant_mobile/podio_salon_fama.dart';
 import 'package:brilliant_mobile/servicio_auth.dart';
 import 'package:brilliant_mobile/servicio_salon_fama.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Color del escenario oscuro de arriba (la barra y la cabecera).
 const Color colorEscenario = Color(0xFF1E1A14);
@@ -148,7 +149,7 @@ class _PantallaSalonFamaState extends State<PantallaSalonFama> {
             'Todavía no hay jugadores en el ranking.',
             key: Key('salon-vacio'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
+            style: TextStyle(color: ColoresTexto.secundario),
           ),
         ),
       const SizedBox(height: 6),
@@ -182,7 +183,7 @@ class _PantallaSalonFamaState extends State<PantallaSalonFama> {
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.autorenew, size: 14, color: Colors.black54),
+              Icon(Icons.autorenew, size: 14, color: ColoresTexto.secundario),
               SizedBox(width: 4),
               Flexible(
                 child: Text(

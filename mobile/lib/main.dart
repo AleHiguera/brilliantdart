@@ -50,6 +50,7 @@ import 'package:brilliant_mobile/sonidos.dart';
 import 'package:brilliant_mobile/tabla_puntos_partida.dart';
 import 'package:brilliant_mobile/tabla_puntuacion.dart';
 import 'package:brilliant_mobile/vista_mapa.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,6 +91,10 @@ class BrilliantApp extends StatelessWidget {
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: rellenoCampo,
+          // Las letras chiquitas de los campos (el «0/4» del PIN, la pista)
+          // en los grises legibles, no en el gris claro de Material.
+          counterStyle: const TextStyle(color: ColoresTexto.secundario),
+          hintStyle: const TextStyle(color: ColoresTexto.tenue),
         ),
       ),
       builder: (context, pantalla) =>
@@ -216,7 +221,9 @@ class SeleccionMapaPage extends StatelessWidget {
                           'Jugando como ${sesion.nombre} (@${sesion.usuario})',
                           key: const Key('sesion-actual'),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.black54),
+                          style: const TextStyle(
+                            color: ColoresTexto.secundario,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -374,7 +381,7 @@ class _CabeceraSeleccion extends StatelessWidget {
           'Selecciona un mapa para preparar la partida.',
           style: Theme.of(
             context,
-          ).textTheme.bodyLarge?.copyWith(color: Colors.black54),
+          ).textTheme.bodyLarge?.copyWith(color: ColoresTexto.secundario),
         ),
       ],
     );
@@ -396,7 +403,7 @@ class _OpcionMapa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = disponible ? Colors.black : Colors.black45;
+    final foreground = disponible ? Colors.black : ColoresTexto.tenue;
 
     return Semantics(
       button: disponible,
@@ -445,7 +452,7 @@ class _OpcionMapa extends StatelessWidget {
                             child: const Icon(
                               Icons.lock_outline,
                               size: 28,
-                              color: Colors.black45,
+                              color: ColoresTexto.tenue,
                             ),
                           ),
                   ),
@@ -483,7 +490,7 @@ class _OpcionMapa extends StatelessWidget {
                                 key: Key('map-number-$numero'),
                                 style: const TextStyle(
                                   fontSize: 13,
-                                  color: Colors.black54,
+                                  color: ColoresTexto.secundario,
                                 ),
                               ),
                             ],
@@ -506,7 +513,7 @@ class _OpcionMapa extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.black54,
+                                color: ColoresTexto.secundario,
                               ),
                             ),
                           ),

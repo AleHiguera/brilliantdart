@@ -4,6 +4,7 @@ import 'package:brilliant_mobile/formulario_partida.dart';
 import 'package:brilliant_mobile/paneles_juego.dart';
 import 'package:brilliant_mobile/partida_compartida.dart';
 import 'package:brilliant_mobile/servicio_partidas.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Parte inferior del tablero mientras cada jugador coloca sus números:
 /// el botón «Finalizado», la espera de los demás o el aviso de partida perdida.
@@ -115,7 +116,10 @@ class PanelEsperaRonda extends StatelessWidget {
             'Dados de la ronda ${sala.ronda}: '
             '${sala.dados.join(' y ')}',
             key: const Key('ronda-dados'),
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 12,
+              color: ColoresTexto.secundario,
+            ),
           ),
           if (pendientes.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -155,7 +159,7 @@ class _EsperaDeTableros extends StatelessWidget {
           const SizedBox(height: 4),
           const Text(
             'Los dados se lanzarán cuando todos hayan terminado.',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(fontSize: 12, color: ColoresTexto.secundario),
           ),
           if (pendientes.isNotEmpty) ...[
             const SizedBox(height: 8),

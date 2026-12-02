@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:brilliant_mobile/cuadro_error.dart';
 import 'package:brilliant_mobile/errores_formulario.dart';
 import 'package:brilliant_mobile/servicio_auth.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 // Mismas reglas que comun/Validador.java del servidor. El servidor las vuelve
 // a comprobar; aquí solo sirven para avisar antes de enviar.
@@ -171,73 +172,76 @@ class _RegistroPageState extends State<RegistroPage> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                   children: [
-                    Text(
-                      'Crea tu cuenta para guardar tu acceso al juego.',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyLarge?.copyWith(color: Colors.black54),
-                    ),
-                    const SizedBox(height: 20),
-                    _campo(
-                      clave: 'registro-usuario',
-                      campo: 'usuario',
-                      controlador: _usuario,
-                      etiqueta: 'Usuario',
-                      autocompletar: const [AutofillHints.newUsername],
-                    ),
-                    _campo(
-                      clave: 'registro-nombre',
-                      campo: 'nombre',
-                      controlador: _nombre,
-                      etiqueta: 'Nombre',
-                      teclado: TextInputType.name,
-                      autocompletar: const [AutofillHints.name],
-                    ),
-                    _campo(
-                      clave: 'registro-correo',
-                      campo: 'correo',
-                      controlador: _correo,
-                      etiqueta: 'Correo electrónico',
-                      teclado: TextInputType.emailAddress,
-                      autocompletar: const [AutofillHints.email],
-                    ),
-                    _campo(
-                      clave: 'registro-pin',
-                      campo: 'pin',
-                      controlador: _pin,
-                      etiqueta: 'PIN (4 números)',
-                      pin: true,
-                      autocompletar: const [AutofillHints.newPassword],
-                    ),
-                    _campo(
-                      clave: 'registro-confirmacion',
-                      campo: 'confirmacion',
-                      controlador: _confirmacion,
-                      etiqueta: 'Repite el PIN',
-                      pin: true,
-                    ),
-                    if (_errores.isNotEmpty) ...[
-                      CuadroError(
-                        key: const Key('registro-error'),
-                        mensajes: _errores,
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    FilledButton(
-                      key: const Key('registro-crear'),
-                      onPressed: _enviando ? null : _crearCuenta,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: _enviando
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text('Crear cuenta'),
-                      ),
+                    TarjetaFormulario(
+                      children: [
+                        Text(
+                          'Crea tu cuenta para guardar tu acceso al juego.',
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(color: ColoresTexto.secundario),
+                        ),
+                        const SizedBox(height: 20),
+                        _campo(
+                          clave: 'registro-usuario',
+                          campo: 'usuario',
+                          controlador: _usuario,
+                          etiqueta: 'Usuario',
+                          autocompletar: const [AutofillHints.newUsername],
+                        ),
+                        _campo(
+                          clave: 'registro-nombre',
+                          campo: 'nombre',
+                          controlador: _nombre,
+                          etiqueta: 'Nombre',
+                          teclado: TextInputType.name,
+                          autocompletar: const [AutofillHints.name],
+                        ),
+                        _campo(
+                          clave: 'registro-correo',
+                          campo: 'correo',
+                          controlador: _correo,
+                          etiqueta: 'Correo electrónico',
+                          teclado: TextInputType.emailAddress,
+                          autocompletar: const [AutofillHints.email],
+                        ),
+                        _campo(
+                          clave: 'registro-pin',
+                          campo: 'pin',
+                          controlador: _pin,
+                          etiqueta: 'PIN (4 números)',
+                          pin: true,
+                          autocompletar: const [AutofillHints.newPassword],
+                        ),
+                        _campo(
+                          clave: 'registro-confirmacion',
+                          campo: 'confirmacion',
+                          controlador: _confirmacion,
+                          etiqueta: 'Repite el PIN',
+                          pin: true,
+                        ),
+                        if (_errores.isNotEmpty) ...[
+                          CuadroError(
+                            key: const Key('registro-error'),
+                            mensajes: _errores,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        FilledButton(
+                          key: const Key('registro-crear'),
+                          onPressed: _enviando ? null : _crearCuenta,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: _enviando
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text('Crear cuenta'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

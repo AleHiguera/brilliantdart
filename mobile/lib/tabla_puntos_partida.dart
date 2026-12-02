@@ -5,6 +5,7 @@ import 'package:brilliantdart/puntuacion_multijugador.dart';
 import 'package:brilliantdart/tipoo.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
 import 'package:brilliant_mobile/tabla_puntuacion.dart';
+import 'package:brilliant_mobile/colores_texto.dart';
 
 /// Cómo se escribe un lugar: 1.º, 2.º, 3.er, 4.º...
 String ordinalDeLugar(int lugar) => lugar == 3 ? '3.er' : '$lugar.º';
@@ -107,7 +108,10 @@ class _TarjetaJugadores extends StatelessWidget {
               child: Text(
                 'Meta: $meta puntos',
                 key: const Key('meta-partida'),
-                style: const TextStyle(fontSize: 11, color: Colors.black54),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: ColoresTexto.secundario,
+                ),
               ),
             ),
           const SizedBox(height: 4),
@@ -256,7 +260,7 @@ class _TarjetaZonas extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 9,
-                        color: Colors.black54,
+                        color: ColoresTexto.secundario,
                       ),
                     ),
                   ),
@@ -393,10 +397,14 @@ class CasillaLugar extends StatelessWidget {
       EstadoLugar.ganado => (
         const Color(0xFFE6E6E2),
         const Color(0xFFE6E6E2),
-        Colors.black38,
+        ColoresTexto.tenue,
       ),
       EstadoLugar.siguiente => (Colors.white, Colors.black, Colors.black),
-      EstadoLugar.libre => (Colors.white, Colors.black12, Colors.black54),
+      EstadoLugar.libre => (
+        Colors.white,
+        Colors.black12,
+        ColoresTexto.secundario,
+      ),
     };
     final resaltado =
         estado == EstadoLugar.siguiente || estado == EstadoLugar.mio;
@@ -424,7 +432,7 @@ class CasillaLugar extends StatelessWidget {
             decoration: estado == EstadoLugar.ganado
                 ? TextDecoration.lineThrough
                 : null,
-            decorationColor: Colors.black54,
+            decorationColor: ColoresTexto.secundario,
           ),
         ),
       ),
