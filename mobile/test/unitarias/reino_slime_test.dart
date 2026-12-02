@@ -1,6 +1,8 @@
 // Prueba unitaria: el tema del Reino de Slime (Mapa 4), el slime que se
 // estira y gotea, y el charco con gotas de los números iniciales.
 
+import 'dart:math' as math;
+
 import 'package:brilliant_mobile/copo_progreso.dart';
 import 'package:brilliant_mobile/goteo_slime.dart';
 import 'package:brilliant_mobile/gota_progreso.dart';
@@ -275,6 +277,38 @@ void main() {
       final goteo = GoteoSlime();
       andar(goteo, 120);
       expect(goteo.hilos.length, 9);
+    });
+
+    test('Ninguna gota desaparece en el aire: cae antes de soltar otra', () {
+      // Lo más rápido que un hilo vuelve a soltar gota (el largo más corto a
+      // la velocidad más alta) contra lo más que tarda en caer una gota (desde
+      // el largo más corto hasta salir por abajo, partiendo quieta).
+      const recarga = GoteoSlime.largoMinimo / GoteoSlime.velocidadMaxima;
+      final caida = math.sqrt(
+        2 * (GoteoSlime.abajo - GoteoSlime.largoMinimo) / GoteoSlime.gravedad,
+      );
+      expect(caida, lessThan(recarga));
+
+      // Y lo mismo andando de verdad, cuadro a cuadro y a saltos grandes.
+      for (final paso in [1 / 60, 0.1, 0.5]) {
+        for (var semilla = 0; semilla < 20; semilla++) {
+          final goteo = GoteoSlime(cantidad: 12, semilla: semilla);
+          for (var cuadro = 0; cuadro < 60 / paso; cuadro++) {
+            final antes = [for (final h in goteo.hilos) h.gota];
+            goteo.avanzar(paso);
+            for (var i = 0; i < goteo.hilos.length; i++) {
+              final vieja = antes[i];
+              if (vieja != null && !identical(goteo.hilos[i].gota, vieja)) {
+                expect(
+                  vieja.y,
+                  greaterThan(GoteoSlime.abajo),
+                  reason: 'semilla $semilla, paso $paso, hilo $i',
+                );
+              }
+            }
+          }
+        }
+      }
     });
   });
 

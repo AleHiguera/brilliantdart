@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:brilliant_mobile/chispas.dart';
-import 'package:brilliant_mobile/decoraciones.dart';
+import 'package:brilliant_mobile/adorno_animado.dart';
 
 /// Brasitas de fuego subiendo, de adorno. Los toques pasan a través de ellas.
 /// Con «reducir movimiento» (o en las pruebas) se quedan quietas en su lugar.
@@ -14,39 +13,11 @@ class ChispasSubiendo extends StatefulWidget {
   State<ChispasSubiendo> createState() => _ChispasSubiendoState();
 }
 
-class _ChispasSubiendoState extends State<ChispasSubiendo>
-    with SingleTickerProviderStateMixin {
+class _ChispasSubiendoState extends EstadoAdornoAnimado<ChispasSubiendo> {
   late final Chispas _chispas = Chispas(cantidad: widget.cantidad);
-  late final Ticker _reloj = createTicker(_avanzar);
-  Duration _anterior = Duration.zero;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final quietas =
-        !Decoraciones.animadas ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    if (quietas && _reloj.isActive) {
-      _reloj.stop();
-    } else if (!quietas && !_reloj.isActive) {
-      _anterior = Duration.zero;
-      _reloj.start();
-    }
-  }
-
-  void _avanzar(Duration transcurrido) {
-    final segundos =
-        (transcurrido - _anterior).inMicroseconds /
-        Duration.microsecondsPerSecond;
-    _anterior = transcurrido;
-    setState(() => _chispas.avanzar(segundos));
-  }
-
-  @override
-  void dispose() {
-    _reloj.dispose();
-    super.dispose();
-  }
+  void avanzar(double segundos) => _chispas.avanzar(segundos);
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +26,7 @@ class _ChispasSubiendoState extends State<ChispasSubiendo>
         child: CustomPaint(
           key: const Key('brasas'),
           size: Size.infinite,
-          painter: PintorChispas(_chispas.chispas, version: _anterior),
+          painter: PintorChispas(_chispas.chispas, version: version),
         ),
       ),
     );

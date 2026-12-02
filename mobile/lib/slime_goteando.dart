@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:brilliant_mobile/decoraciones.dart';
+import 'package:brilliant_mobile/adorno_animado.dart';
 import 'package:brilliant_mobile/goteo_slime.dart';
 import 'package:brilliant_mobile/tema_mapa.dart';
 
@@ -16,39 +15,11 @@ class SlimeGoteando extends StatefulWidget {
   State<SlimeGoteando> createState() => _SlimeGoteandoState();
 }
 
-class _SlimeGoteandoState extends State<SlimeGoteando>
-    with SingleTickerProviderStateMixin {
+class _SlimeGoteandoState extends EstadoAdornoAnimado<SlimeGoteando> {
   late final GoteoSlime _goteo = GoteoSlime(cantidad: widget.cantidad);
-  late final Ticker _reloj = createTicker(_avanzar);
-  Duration _anterior = Duration.zero;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final quieto =
-        !Decoraciones.animadas ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    if (quieto && _reloj.isActive) {
-      _reloj.stop();
-    } else if (!quieto && !_reloj.isActive) {
-      _anterior = Duration.zero;
-      _reloj.start();
-    }
-  }
-
-  void _avanzar(Duration transcurrido) {
-    final segundos =
-        (transcurrido - _anterior).inMicroseconds /
-        Duration.microsecondsPerSecond;
-    _anterior = transcurrido;
-    setState(() => _goteo.avanzar(segundos));
-  }
-
-  @override
-  void dispose() {
-    _reloj.dispose();
-    super.dispose();
-  }
+  void avanzar(double segundos) => _goteo.avanzar(segundos);
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +32,7 @@ class _SlimeGoteandoState extends State<SlimeGoteando>
           child: CustomPaint(
             key: const Key('slime'),
             size: Size.infinite,
-            painter: PintorSlime(_goteo.hilos, version: _anterior),
+            painter: PintorSlime(_goteo.hilos, version: version),
           ),
         ),
       ),

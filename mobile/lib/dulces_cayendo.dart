@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:brilliant_mobile/decoraciones.dart';
+import 'package:brilliant_mobile/adorno_animado.dart';
 import 'package:brilliant_mobile/dulces.dart';
 
 /// Dulcecitos cayendo y girando, de adorno. Los toques pasan a través de
@@ -14,39 +13,11 @@ class DulcesCayendo extends StatefulWidget {
   State<DulcesCayendo> createState() => _DulcesCayendoState();
 }
 
-class _DulcesCayendoState extends State<DulcesCayendo>
-    with SingleTickerProviderStateMixin {
+class _DulcesCayendoState extends EstadoAdornoAnimado<DulcesCayendo> {
   late final Dulces _dulces = Dulces(cantidad: widget.cantidad);
-  late final Ticker _reloj = createTicker(_avanzar);
-  Duration _anterior = Duration.zero;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final quietos =
-        !Decoraciones.animadas ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    if (quietos && _reloj.isActive) {
-      _reloj.stop();
-    } else if (!quietos && !_reloj.isActive) {
-      _anterior = Duration.zero;
-      _reloj.start();
-    }
-  }
-
-  void _avanzar(Duration transcurrido) {
-    final segundos =
-        (transcurrido - _anterior).inMicroseconds /
-        Duration.microsecondsPerSecond;
-    _anterior = transcurrido;
-    setState(() => _dulces.avanzar(segundos));
-  }
-
-  @override
-  void dispose() {
-    _reloj.dispose();
-    super.dispose();
-  }
+  void avanzar(double segundos) => _dulces.avanzar(segundos);
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +26,7 @@ class _DulcesCayendoState extends State<DulcesCayendo>
         child: CustomPaint(
           key: const Key('dulces'),
           size: Size.infinite,
-          painter: PintorDulces(_dulces.dulces, version: _anterior),
+          painter: PintorDulces(_dulces.dulces, version: version),
         ),
       ),
     );

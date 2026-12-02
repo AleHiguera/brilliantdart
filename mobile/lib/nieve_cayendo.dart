@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:brilliant_mobile/decoraciones.dart';
+import 'package:brilliant_mobile/adorno_animado.dart';
 import 'package:brilliant_mobile/nevada.dart';
 
 /// Copitos de nieve cayendo, de adorno. Los toques pasan a través de ellos.
@@ -16,39 +15,11 @@ class NieveCayendo extends StatefulWidget {
   State<NieveCayendo> createState() => _NieveCayendoState();
 }
 
-class _NieveCayendoState extends State<NieveCayendo>
-    with SingleTickerProviderStateMixin {
+class _NieveCayendoState extends EstadoAdornoAnimado<NieveCayendo> {
   late final Nevada _nevada = Nevada(cantidad: widget.cantidad);
-  late final Ticker _reloj = createTicker(_avanzar);
-  Duration _anterior = Duration.zero;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final quieta =
-        !Decoraciones.animadas ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    if (quieta && _reloj.isActive) {
-      _reloj.stop();
-    } else if (!quieta && !_reloj.isActive) {
-      _anterior = Duration.zero;
-      _reloj.start();
-    }
-  }
-
-  void _avanzar(Duration transcurrido) {
-    final segundos =
-        (transcurrido - _anterior).inMicroseconds /
-        Duration.microsecondsPerSecond;
-    _anterior = transcurrido;
-    setState(() => _nevada.avanzar(segundos));
-  }
-
-  @override
-  void dispose() {
-    _reloj.dispose();
-    super.dispose();
-  }
+  void avanzar(double segundos) => _nevada.avanzar(segundos);
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +28,7 @@ class _NieveCayendoState extends State<NieveCayendo>
         child: CustomPaint(
           key: const Key('nieve'),
           size: Size.infinite,
-          painter: PintorNieve(_nevada.copos, version: _anterior),
+          painter: PintorNieve(_nevada.copos, version: version),
         ),
       ),
     );
