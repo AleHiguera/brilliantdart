@@ -37,6 +37,16 @@ enum IndicadorIniciales {
   gota,
 }
 
+/// Quién sale en la tarjeta del ELO al terminar una partida.
+enum NpcsElo {
+  /// La moneda si subió y el personajito del menú triste si bajó.
+  monito,
+
+  /// El rey de hielo y su pingüino: festejan si subió y se ponen tristes si
+  /// bajó.
+  reyYPinguino,
+}
+
 /// Cómo se ve cada mapa: su nombre y, si tiene, su temática (fondo, colores de
 /// las tarjetas y de la barra, nieve o fuego...). Los colores del tablero no
 /// cambian: eso es parte del juego.
@@ -55,6 +65,7 @@ class TemaMapa {
     this.botonRedondo = PaletaAtardecer.botonRedondo,
     this.particulas = ParticulasMapa.ninguna,
     this.indicador = IndicadorIniciales.rueda,
+    this.npcsElo = NpcsElo.monito,
     this.icono,
     this.colorIcono = ColoresTexto.secundario,
     this.colorCielo = const Color(0xFFF7B98A),
@@ -81,6 +92,9 @@ class TemaMapa {
 
   final ParticulasMapa particulas;
   final IndicadorIniciales indicador;
+
+  /// Quién sale en la tarjeta del ELO al terminar la partida.
+  final NpcsElo npcsElo;
 
   /// El dibujito junto a «Mapa N» en el menú (un copito, una llama...).
   final IconData? icono;
@@ -147,6 +161,7 @@ class TemaMapa {
     ),
     particulas: ParticulasMapa.nieve,
     indicador: IndicadorIniciales.copo,
+    npcsElo: NpcsElo.reyYPinguino,
     icono: Icons.ac_unit,
     colorIcono: ColoresHielo.azul,
     colorCielo: Color(0xFF5BB8F0),

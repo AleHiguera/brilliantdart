@@ -6,6 +6,7 @@ import 'package:brilliantdart/clasificacion.dart';
 import 'package:brilliantdart/mapa_uno.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
 import 'package:brilliant_mobile/panel_fin_compartido.dart';
+import 'package:brilliant_mobile/podio_salon_fama.dart' show Medalla;
 import 'package:brilliant_mobile/tableros_finales.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -318,6 +319,166 @@ void main() {
 
       await panel(tester, tableros: {'ana': deAna}, conMapa: false);
       expect(find.byKey(const Key('tableros-finales')), findsNothing);
+    });
+  });
+
+  group('Widgets: diseño de los tableros al final', () {
+    Future<void> cuatro(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(400, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: TablerosFinales(
+                mapa: mapaUno,
+                tableros: {
+                  'luis': deLuis,
+                  'ana': deAna,
+                  'sol': deEva,
+                  'eva': deEva,
+                },
+                puestos: const [
+                  (lugar: 1, jugador: 'luis', puntos: 20, salio: false),
+                  (lugar: 2, jugador: 'ana', puntos: 12, salio: false),
+                  (lugar: 3, jugador: 'sol', puntos: 8, salio: false),
+                  (lugar: 4, jugador: 'eva', puntos: 2, salio: true),
+                ],
+                usuario: 'ana',
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Finder insignia(String jugador, IconData icono) => find.descendant(
+      of: find.byKey(Key('insignia-$jugador')),
+      matching: find.byIcon(icono),
+    );
+
+    Border borde(WidgetTester tester, String jugador) =>
+        (tester
+                        .widget<Container>(
+                          find.byKey(Key('tablero-final-$jugador')),
+                        )
+                        .decoration!
+                    as BoxDecoration)
+                .border!
+            as Border;
+
+    testWidgets('El título lleva su icono', (tester) async {
+      await cuatro(tester);
+
+      expect(find.text('Así quedaron los tableros'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('titulo-tableros-finales')),
+          matching: find.byIcon(Icons.grid_view_rounded),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Copa al 1.º, medalla al 2.º y 3.º, puerta a quien salió', (
+      tester,
+    ) async {
+      await cuatro(tester);
+
+      expect(insignia('luis', Icons.emoji_events), findsOneWidget);
+      expect(insignia('ana', Icons.military_tech), findsOneWidget);
+      expect(insignia('sol', Icons.military_tech), findsOneWidget);
+      expect(insignia('eva', Icons.logout_rounded), findsOneWidget);
+    });
+
+    testWidgets('Las medallas son de oro, plata y bronce', (tester) async {
+      await cuatro(tester);
+
+      Gradient? brillo(String jugador) =>
+          (tester
+                      .widget<Container>(
+                        find
+                            .descendant(
+                              of: find.byKey(Key('insignia-$jugador')),
+                              matching: find.byType(Container),
+                            )
+                            .first,
+                      )
+                      .decoration!
+                  as BoxDecoration)
+              .gradient;
+
+      expect(brillo('luis'), Medalla.oro.brillo);
+      expect(brillo('ana'), Medalla.plata.brillo);
+      expect(brillo('sol'), Medalla.bronce.brillo);
+      // Quien abandonó no lleva medalla aunque haya quedado 4.º.
+      expect(brillo('eva'), isNull);
+    });
+
+    testWidgets('Borde dorado para quien ganó y azul para el mío', (
+      tester,
+    ) async {
+      await cuatro(tester);
+
+      expect(borde(tester, 'luis').top.color, Medalla.oro.fuerte);
+      expect(borde(tester, 'luis').top.width, 2);
+      expect(borde(tester, 'ana').top.color, const Color(0xFF4F8EDB));
+      expect(borde(tester, 'ana').top.width, 2);
+      expect(borde(tester, 'sol').top.width, 1);
+    });
+
+    testWidgets('El tablero va en un marco oscuro', (tester) async {
+      await cuatro(tester);
+
+      final marco = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(const Key('tablero-final-luis')),
+              matching: find.byKey(const Key('marco-tablero')),
+            )
+            .first,
+      );
+      expect(
+        (marco.decoration! as BoxDecoration).color,
+        TableroMini.colorMarco,
+      );
+    });
+
+    testWidgets('Las celdas vacías se ven completas, con el color de su zona', (
+      tester,
+    ) async {
+      await cuatro(tester);
+      // El tablero de sol está vacío: todas sus celdas deben verse.
+      final celdas = find.descendant(
+        of: find.byKey(const Key('tablero-final-sol')),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              coloresZonas.containsValue((w.decoration as BoxDecoration).color),
+        ),
+      );
+      expect(celdas, findsNWidgets(49));
+      final llena = tester.getSize(
+        find
+            .descendant(
+              of: find.byKey(const Key('tablero-final-luis')),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is DecoratedBox &&
+                    coloresZonas.containsValue(
+                      (w.decoration as BoxDecoration).color,
+                    ),
+              ),
+            )
+            .first,
+      );
+      for (final celda in tester.widgetList(celdas)) {
+        final tamano = tester.getSize(find.byWidget(celda));
+        expect(tamano.height, greaterThan(10));
+        expect(tamano.height, closeTo(llena.height, 0.5));
+        expect(tamano.width, closeTo(tamano.height, 0.01));
+      }
     });
   });
 }

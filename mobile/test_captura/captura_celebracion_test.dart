@@ -5,6 +5,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:brilliant_mobile/celebracion_elo.dart';
+import 'package:brilliant_mobile/panel_fin_compartido.dart';
+import 'package:brilliant_mobile/tema_mapa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -35,8 +37,9 @@ Future<void> guardar(WidgetTester tester, GlobalKey clave, String nombre) =>
 
 Future<GlobalKey> mostrar(
   WidgetTester tester,
-  ({int lugar, int antes, int cambio, int despues}) resultado,
-) async {
+  ({int lugar, int antes, int cambio, int despues}) resultado, {
+  TemaMapa? tema,
+}) async {
   final clave = GlobalKey();
   await tester.pumpWidget(
     MaterialApp(
@@ -49,7 +52,12 @@ Future<GlobalKey> mostrar(
               width: 340,
               color: const Color(0xFFFFF8E8),
               padding: const EdgeInsets.fromLTRB(12, 70, 12, 12),
-              child: CelebracionElo(resultado: resultado),
+              child: tema == null
+                  ? CelebracionElo(resultado: resultado)
+                  : AlcanceTemaMapa(
+                      tema: tema,
+                      child: CelebracionElo(resultado: resultado),
+                    ),
             ),
           ),
         ),
@@ -96,5 +104,75 @@ void main() {
     ));
     await pasar(tester, 3000);
     await guardar(tester, clave, 'elo_pierde');
+  });
+
+  testWidgets('helado gana', (tester) async {
+    final clave = await mostrar(tester, (
+      lugar: 1,
+      antes: 1000,
+      cambio: 16,
+      despues: 1016,
+    ), tema: TemaMapa.reinoHelado);
+    await pasar(tester, 450);
+    await guardar(tester, clave, 'elo_helado_gana_medio');
+    await pasar(tester, 3000);
+    await guardar(tester, clave, 'elo_helado_gana_fin');
+  });
+
+  testWidgets('helado pierde', (tester) async {
+    final clave = await mostrar(tester, (
+      lugar: 2,
+      antes: 40,
+      cambio: -8,
+      despues: 32,
+    ), tema: TemaMapa.reinoHelado);
+    await pasar(tester, 3000);
+    await guardar(tester, clave, 'elo_helado_pierde');
+  });
+
+  testWidgets('helado victoria', (tester) async {
+    final clave = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: 'Roboto'),
+        home: Material(
+          child: SingleChildScrollView(
+            child: Center(
+              child: RepaintBoundary(
+                key: clave,
+                child: Container(
+                  width: 360,
+                  color: const Color(0xFFFFF8E8),
+                  padding: const EdgeInsets.all(12),
+                  child: AlcanceTemaMapa(
+                    tema: TemaMapa.reinoHelado,
+                    child: PanelFinCompartido(
+                      ganadores: const ['ana'],
+                      usuario: 'ana',
+                      puntos: const {'ana': 26, 'luis': 14},
+                      jugadores: const ['ana', 'luis'],
+                      meta: 26,
+                      onVolver: () {},
+                      resultadosElo: const {
+                        'ana': (
+                          lugar: 1,
+                          antes: 1000,
+                          cambio: 16,
+                          despues: 1016,
+                        ),
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await pasar(tester, 2900);
+    await guardar(tester, clave, 'victoria_helado_medio');
+    await pasar(tester, 4000);
+    await guardar(tester, clave, 'victoria_helado_fin');
   });
 }

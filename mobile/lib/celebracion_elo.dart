@@ -6,12 +6,16 @@ import 'package:brilliant_mobile/datos_sala.dart';
 import 'package:brilliant_mobile/decoraciones.dart';
 import 'package:brilliant_mobile/etiqueta_elo.dart';
 import 'package:brilliant_mobile/lluvia_monedas.dart';
+import 'package:brilliant_mobile/npcs_elo_helado.dart';
 import 'package:brilliant_mobile/pintores_npc.dart';
 import 'package:brilliant_mobile/colores_texto.dart';
+import 'package:brilliant_mobile/tema_mapa.dart';
 
 /// Al terminar la partida, cómo me fue en el ELO, con animación: si subió,
 /// brotan monedas y el número sube contando; si bajó, un personajito triste
 /// bajo su nubecita y el número baja; si quedó igual, no se muestra nada.
+/// En el Reino Helado, en vez de la moneda y el personajito salen el rey de
+/// hielo y su pingüino, festejando o tristes.
 class CelebracionElo extends StatefulWidget {
   const CelebracionElo({super.key, required this.resultado});
 
@@ -22,6 +26,10 @@ class CelebracionElo extends StatefulWidget {
 
   /// Cuánto tarda en saltar la etiqueta del cambio («+16»), después de contar.
   static const Duration duracionSalto = Duration(milliseconds: 350);
+
+  /// Cuánto dura toda la animación, con una pausita al final. Lo que va
+  /// después (como la copa del Reino Helado) espera a que termine.
+  static const Duration duracionTotal = Duration(milliseconds: 2250);
 
   @override
   State<CelebracionElo> createState() => _CelebracionEloState();
@@ -43,7 +51,8 @@ class _CelebracionEloState extends State<CelebracionElo>
       CelebracionElo.duracionConteo.inMilliseconds / 1000;
   double get _segundosSalto =>
       CelebracionElo.duracionSalto.inMilliseconds / 1000;
-  double get _segundosTotales => _segundosConteo + _segundosSalto + 0.5;
+  double get _segundosTotales =>
+      CelebracionElo.duracionTotal.inMilliseconds / 1000;
 
   @override
   void didChangeDependencies() {
@@ -93,6 +102,7 @@ class _CelebracionEloState extends State<CelebracionElo>
     final resultado = widget.resultado;
     if (resultado.cambio == 0) return const SizedBox.shrink();
     final subio = resultado.cambio > 0;
+    final helado = TemaMapa.maybeOf(context)?.npcsElo == NpcsElo.reyYPinguino;
     final valor = eloContado(resultado.antes, resultado.despues, _avanceConteo);
 
     return Container(
@@ -114,38 +124,66 @@ class _CelebracionEloState extends State<CelebracionElo>
       ),
       child: Row(
         children: [
-          SizedBox(
-            width: 52,
-            height: 56,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                if (subio)
-                  const CustomPaint(
-                    size: Size.square(38),
-                    painter: PintorMoneda(),
-                  )
-                else
-                  _MonitoTriste(tiempo: _tiempo),
-                if (subio && _animada)
-                  // Las monedas brotan del centro de la moneda grande.
-                  Positioned(
-                    left: 26,
-                    top: 28,
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        key: const Key('monedas'),
-                        painter: PintorLluviaMonedas(
-                          _monedas.monedas,
-                          tiempo: _tiempo,
+          if (helado)
+            // En el Reino Helado festejan (o lloran) el rey y su pingüino.
+            SizedBox(
+              width: NpcsEloHelado.ancho,
+              height: NpcsEloHelado.alto,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  NpcsEloHelado(subio: subio, tiempo: _tiempo),
+                  if (subio && _animada)
+                    // Las monedas brotan de entre los dos.
+                    Positioned(
+                      left: 50,
+                      top: 36,
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          key: const Key('monedas'),
+                          painter: PintorLluviaMonedas(
+                            _monedas.monedas,
+                            tiempo: _tiempo,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
+            )
+          else
+            SizedBox(
+              width: 52,
+              height: 56,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  if (subio)
+                    const CustomPaint(
+                      size: Size.square(38),
+                      painter: PintorMoneda(),
+                    )
+                  else
+                    _MonitoTriste(tiempo: _tiempo),
+                  if (subio && _animada)
+                    // Las monedas brotan del centro de la moneda grande.
+                    Positioned(
+                      left: 26,
+                      top: 28,
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          key: const Key('monedas'),
+                          painter: PintorLluviaMonedas(
+                            _monedas.monedas,
+                            tiempo: _tiempo,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

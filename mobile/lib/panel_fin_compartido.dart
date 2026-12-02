@@ -8,6 +8,8 @@ import 'package:brilliant_mobile/elo_del_puesto.dart';
 import 'package:brilliant_mobile/tabla_puntos_partida.dart';
 import 'package:brilliant_mobile/tableros_finales.dart';
 import 'package:brilliant_mobile/colores_texto.dart';
+import 'package:brilliant_mobile/tema_mapa.dart';
+import 'package:brilliant_mobile/victoria_helado.dart';
 
 /// La pantalla final, igual para todos: quién ganó, por qué terminó, la
 /// clasificación de todos los jugadores y cómo quedó el tablero de cada uno.
@@ -150,6 +152,17 @@ class PanelFinCompartido extends StatelessWidget {
           ),
           if (resultadosElo[usuario] case final mio?)
             CelebracionElo(key: const Key('celebracion-elo'), resultado: mio),
+          // En el Reino Helado, al ganador le entregan la copa el rey y su
+          // pingüino, cuando termina la animación del ELO.
+          if (_gane &&
+              TemaMapa.maybeOf(context)?.npcsElo == NpcsElo.reyYPinguino)
+            VictoriaHelado(
+              key: const Key('victoria-helado-panel'),
+              espera: (resultadosElo[usuario]?.cambio ?? 0) != 0
+                  ? CelebracionElo.duracionTotal
+                  : Duration.zero,
+              empate: ganadores.length > 1,
+            ),
           const SizedBox(height: 10),
           _TablaClasificacion(
             puestos: clasificacion.puestos,

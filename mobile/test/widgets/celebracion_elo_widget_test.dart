@@ -4,8 +4,10 @@
 import 'package:brilliant_mobile/celebracion_elo.dart';
 import 'package:brilliant_mobile/datos_sala.dart';
 import 'package:brilliant_mobile/decoraciones.dart';
+import 'package:brilliant_mobile/npcs_elo_helado.dart';
 import 'package:brilliant_mobile/panel_fin_compartido.dart';
 import 'package:brilliant_mobile/pintores_npc.dart';
+import 'package:brilliant_mobile/tema_mapa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,12 +34,20 @@ Future<void> mostrar(
   WidgetTester tester,
   ResultadoEloJugador resultado, {
   bool reducirMovimiento = false,
+  TemaMapa? tema,
 }) => tester.pumpWidget(
   MaterialApp(
     home: MediaQuery(
       data: MediaQueryData(disableAnimations: reducirMovimiento),
       child: Scaffold(
-        body: Center(child: CelebracionElo(resultado: resultado)),
+        body: Center(
+          child: tema == null
+              ? CelebracionElo(resultado: resultado)
+              : AlcanceTemaMapa(
+                  tema: tema,
+                  child: CelebracionElo(resultado: resultado),
+                ),
+        ),
       ),
     ),
   ),
@@ -307,6 +317,183 @@ void main() {
 
       expect(find.byKey(const Key('elo-ana')), findsOneWidget);
       expect(find.byKey(const Key('elo-luis')), findsOneWidget);
+    });
+  });
+
+  group('Widgets: el rey de hielo y su pingüino en el Reino Helado', () {
+    setUp(() => Decoraciones.animadas = true);
+    tearDown(() => Decoraciones.animadas = false);
+
+    PintorReyHielo rey(WidgetTester tester) =>
+        tester.widget<CustomPaint>(find.byKey(const Key('rey-hielo'))).painter!
+            as PintorReyHielo;
+
+    PintorPinguino pinguino(WidgetTester tester) =>
+        tester.widget<CustomPaint>(find.byKey(const Key('pinguino'))).painter!
+            as PintorPinguino;
+
+    /// Qué tan arriba va cada uno (lo que brinca).
+    List<double> alturas(WidgetTester tester) => [
+      for (final clave in ['rey-hielo', 'pinguino'])
+        tester
+            .widget<Positioned>(
+              find
+                  .ancestor(
+                    of: find.byKey(Key(clave)),
+                    matching: find.byType(Positioned),
+                  )
+                  .first,
+            )
+            .bottom!,
+    ];
+
+    Finder pintadoCon<T>() =>
+        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is T);
+
+    testWidgets('Si gané, salen los dos festejando', (tester) async {
+      await mostrar(tester, gane, tema: TemaMapa.reinoHelado);
+
+      expect(find.byKey(const Key('npcs-elo-helado-festejan')), findsOneWidget);
+      expect(rey(tester).feliz, isTrue);
+      expect(pinguino(tester).feliz, isTrue);
+      expect(find.text('¡Ganaste ELO!'), findsOneWidget);
+    });
+
+    testWidgets('En vez de la moneda grande; las monedas siguen saltando', (
+      tester,
+    ) async {
+      await mostrar(tester, gane, tema: TemaMapa.reinoHelado);
+
+      expect(pintadoCon<PintorMoneda>(), findsNothing);
+      expect(find.byKey(const Key('monedas')), findsOneWidget);
+    });
+
+    testWidgets('Brincan y menean los brazos, y al final se calman', (
+      tester,
+    ) async {
+      await mostrar(tester, gane, tema: TemaMapa.reinoHelado);
+      await pasar(tester, 300);
+      final brinco = alturas(tester);
+      final manos = rey(tester).meneo;
+      await pasar(tester, 100);
+
+      expect(brinco.any((a) => a > 0), isTrue);
+      expect(rey(tester).meneo, isNot(manos));
+
+      await pasar(tester, 3000);
+      expect(alturas(tester), [0, 0]);
+    });
+
+    testWidgets('Si perdí, salen los dos tristes bajo la nubecita', (
+      tester,
+    ) async {
+      await mostrar(tester, perdi, tema: TemaMapa.reinoHelado);
+
+      expect(find.byKey(const Key('npcs-elo-helado-tristes')), findsOneWidget);
+      expect(rey(tester).feliz, isFalse);
+      expect(pinguino(tester).feliz, isFalse);
+      expect(pintadoCon<PintorNubeTriste>(), findsOneWidget);
+      // Ni el personajito del menú ni monedas.
+      expect(find.byKey(const Key('monito-triste')), findsNothing);
+      expect(find.byKey(const Key('monedas')), findsNothing);
+      expect(find.text('Perdiste ELO'), findsOneWidget);
+    });
+
+    testWidgets('Tristes no brincan, y les van cayendo las lágrimas', (
+      tester,
+    ) async {
+      await mostrar(tester, perdi, tema: TemaMapa.reinoHelado);
+      await pasar(tester, 300);
+      final lagrima = rey(tester).lagrima;
+      await pasar(tester, 200);
+
+      expect(alturas(tester), [0, 0]);
+      expect(rey(tester).lagrima, isNot(lagrima));
+    });
+
+    testWidgets('El ELO cuenta igual que en los otros mapas', (tester) async {
+      await mostrar(tester, perdi, tema: TemaMapa.reinoHelado);
+      expect(contador(tester), '40');
+      await pasar(tester, 3000);
+      expect(contador(tester), '32');
+    });
+
+    testWidgets('Si quedé igual no sale nadie', (tester) async {
+      await mostrar(tester, igual, tema: TemaMapa.reinoHelado);
+
+      expect(find.byKey(const Key('rey-hielo')), findsNothing);
+      expect(find.byKey(const Key('pinguino')), findsNothing);
+    });
+
+    testWidgets('Con «reducir movimiento» se ven quietos', (tester) async {
+      await mostrar(
+        tester,
+        gane,
+        tema: TemaMapa.reinoHelado,
+        reducirMovimiento: true,
+      );
+
+      expect(rey(tester).feliz, isTrue);
+      expect(alturas(tester), [0, 0]);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+
+    testWidgets('En los otros mapas sigue la moneda y el personajito', (
+      tester,
+    ) async {
+      for (final tema in <TemaMapa?>[
+        null,
+        TemaMapa.reinoDelFuego,
+        TemaMapa.reinoDulce,
+        TemaMapa.reinoSlime,
+      ]) {
+        await mostrar(tester, gane, tema: tema);
+        expect(
+          pintadoCon<PintorMoneda>(),
+          findsOneWidget,
+          reason: tema?.nombre ?? 'sin tema',
+        );
+        expect(find.byKey(const Key('rey-hielo')), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+
+        await mostrar(tester, perdi, tema: tema);
+        expect(find.byKey(const Key('monito-triste')), findsOneWidget);
+        expect(find.byKey(const Key('pinguino')), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('En la pantalla final del Reino Helado también salen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AlcanceTemaMapa(
+                tema: TemaMapa.reinoHelado,
+                child: PanelFinCompartido(
+                  ganadores: const ['ana'],
+                  usuario: 'ana',
+                  puntos: const {'ana': 8, 'luis': 3},
+                  jugadores: const ['ana', 'luis'],
+                  meta: 26,
+                  onVolver: () {},
+                  resultadosElo: const {'ana': gane},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('celebracion-elo')),
+          matching: find.byKey(const Key('npcs-elo-helado-festejan')),
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

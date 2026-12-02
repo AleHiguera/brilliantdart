@@ -1,6 +1,8 @@
 // Prueba unitaria: el tema del Reino Helado (Mapa 1), la nieve que cae y el
 // copo de los números iniciales.
 
+import 'package:brilliant_mobile/npcs_elo_helado.dart';
+import 'dart:ui' as ui;
 import 'dart:math' as math;
 
 import 'package:brilliant_mobile/copo_progreso.dart';
@@ -263,6 +265,102 @@ void main() {
         PintorCopoProgreso(2).shouldRepaint(PintorCopoProgreso(3)),
         isTrue,
       );
+    });
+  });
+
+  group('Unitarias: el rey de hielo y su pingüino en el ELO', () {
+    test('Solo el Reino Helado los tiene; los demás, el personajito', () {
+      expect(TemaMapa.reinoHelado.npcsElo, NpcsElo.reyYPinguino);
+      for (final n in [2, 3, 4, 5]) {
+        expect(TemaMapa.de(n).npcsElo, NpcsElo.monito, reason: 'Mapa $n');
+      }
+    });
+
+    test('Los brincos no pasan de 7 píxeles y nunca van hacia abajo', () {
+      for (var t = 0.0; t < 3; t += 0.01) {
+        for (final fase in [0.0, 1.3]) {
+          final salto = NpcsEloHelado.alturaSalto(t, fase);
+          expect(salto, inInclusiveRange(0, 7));
+        }
+      }
+    });
+
+    test('Brincan al principio y se calman al terminar el festejo', () {
+      final alPrincipio = [
+        for (var t = 0.0; t < 0.5; t += 0.02) NpcsEloHelado.alturaSalto(t, 0),
+      ];
+      expect(alPrincipio.reduce(math.max), greaterThan(3));
+      expect(NpcsEloHelado.alturaSalto(NpcsEloHelado.duracionFestejo, 0), 0);
+      expect(NpcsEloHelado.alturaSalto(10, 1.3), 0);
+    });
+
+    test('Los dos no brincan al mismo tiempo', () {
+      expect(
+        NpcsEloHelado.alturaSalto(0.3, 0),
+        isNot(closeTo(NpcsEloHelado.alturaSalto(0.3, 1.3), 0.01)),
+      );
+    });
+
+    test('El meneo va de −1 a 1 y la lágrima de 0 a 1, y se repite', () {
+      for (var t = 0.0; t < 5; t += 0.05) {
+        expect(NpcsEloHelado.meneo(t, 0), inInclusiveRange(-1, 1));
+        final lagrima = NpcsEloHelado.avanceLagrima(t, 0.5);
+        expect(lagrima, greaterThanOrEqualTo(0));
+        expect(lagrima, lessThan(1));
+      }
+      expect(
+        NpcsEloHelado.avanceLagrima(0.2, 0),
+        closeTo(NpcsEloHelado.avanceLagrima(0.2 + 1 / 0.9, 0), 1e-9),
+      );
+    });
+
+    test('Se vuelven a pintar solo si cambia algo', () {
+      const feliz = PintorReyHielo(feliz: true, meneo: 0.5);
+      expect(
+        feliz.shouldRepaint(const PintorReyHielo(feliz: true, meneo: 0.5)),
+        isFalse,
+      );
+      expect(
+        feliz.shouldRepaint(const PintorReyHielo(feliz: false, meneo: 0.5)),
+        isTrue,
+      );
+      expect(
+        feliz.shouldRepaint(const PintorReyHielo(feliz: true, meneo: 0.2)),
+        isTrue,
+      );
+      const pinguino = PintorPinguino(feliz: false, lagrima: 0.1);
+      expect(
+        pinguino.shouldRepaint(
+          const PintorPinguino(feliz: false, lagrima: 0.1),
+        ),
+        isFalse,
+      );
+      expect(
+        pinguino.shouldRepaint(
+          const PintorPinguino(feliz: false, lagrima: 0.4),
+        ),
+        isTrue,
+      );
+    });
+
+    test('Se dibujan felices y tristes, de cualquier tamaño', () {
+      for (final feliz in [true, false]) {
+        for (final escala in [0.5, 1.0, 2.0]) {
+          final grabadora = ui.PictureRecorder();
+          final lienzo = ui.Canvas(grabadora);
+          PintorReyHielo(
+            feliz: feliz,
+            meneo: 1,
+            lagrima: 0.5,
+          ).paint(lienzo, tamanoReyHielo * escala);
+          PintorPinguino(
+            feliz: feliz,
+            aleteo: -1,
+            lagrima: 0.5,
+          ).paint(lienzo, tamanoPinguino * escala);
+          expect(grabadora.endRecording(), isNotNull);
+        }
+      }
     });
   });
 }
