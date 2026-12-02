@@ -5,7 +5,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:brilliant_mobile/copo_progreso.dart';
+import 'package:brilliant_mobile/gota_progreso.dart';
 import 'package:brilliant_mobile/llama_progreso.dart';
+import 'package:brilliant_mobile/menta_progreso.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +45,28 @@ void main() {
                       LlamaProgresoIniciales(cantidad: 3),
                       SizedBox(width: 12),
                       LlamaProgresoIniciales(cantidad: 6),
+                    ],
+                  ),
+                  SizedBox(height: 12),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MentaProgresoIniciales(cantidad: 0),
+                      SizedBox(width: 12),
+                      MentaProgresoIniciales(cantidad: 3),
+                      SizedBox(width: 12),
+                      MentaProgresoIniciales(cantidad: 6),
+                    ],
+                  ),
+                  SizedBox(height: 12),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GotaProgresoIniciales(cantidad: 0),
+                      SizedBox(width: 12),
+                      GotaProgresoIniciales(cantidad: 3),
+                      SizedBox(width: 12),
+                      GotaProgresoIniciales(cantidad: 6),
                     ],
                   ),
                 ],

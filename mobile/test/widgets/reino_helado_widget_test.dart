@@ -8,13 +8,12 @@ import 'package:brilliant_mobile/decoraciones.dart';
 import 'package:brilliant_mobile/fondo_app.dart';
 import 'package:brilliant_mobile/main.dart';
 import 'package:brilliant_mobile/nieve_cayendo.dart';
-import 'package:brilliant_mobile/paleta_atardecer.dart';
 import 'package:brilliant_mobile/paneles_juego.dart';
 import 'package:brilliant_mobile/pantalla_con_tema.dart';
 import 'package:brilliant_mobile/tarjetas_sala.dart';
 import 'package:brilliant_mobile/tema_mapa.dart';
 import 'package:brilliantdart/mapa.dart';
-import 'package:brilliantdart/mapa_tres.dart';
+import 'package:brilliantdart/mapa_cuatro.dart';
 import 'package:brilliantdart/mapa_uno.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +43,19 @@ Future<void> tablero(WidgetTester tester, {Mapa mapa = mapaUno}) async {
   );
   await tester.pumpAndSettle();
 }
+
+/// El panel de los números iniciales solo, fuera de cualquier reino.
+Future<void> panelSinTema(WidgetTester tester) => tester.pumpWidget(
+  const MaterialApp(
+    home: Scaffold(
+      body: PanelPreparacion(
+        valoresColocados: {},
+        puedeIniciar: false,
+        onComenzar: null,
+      ),
+    ),
+  ),
+);
 
 BoxDecoration decoracion(WidgetTester tester, Finder finder) =>
     tester.widget<Container>(finder).decoration! as BoxDecoration;
@@ -81,20 +93,17 @@ void main() {
       );
     });
 
-    testWidgets('Los demás mapas siguen con su nombre y sin copito', (
-      tester,
-    ) async {
+    testWidgets('Solo el Reino Helado lleva copito', (tester) async {
       await menu(tester);
 
-      for (final n in [3, 4]) {
-        await tester.ensureVisible(find.byKey(Key('map-option-$n')));
-        expect(
-          tester.widget<Text>(find.byKey(Key('map-name-$n'))).data,
-          'Mapa $n',
-        );
-        expect(find.byKey(Key('map-number-$n')), findsNothing);
-      }
       expect(find.byIcon(Icons.ac_unit), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('map-option-2')),
+          matching: find.byIcon(Icons.ac_unit),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('Su tarjeta es azul hielo y las demás de atardecer', (
@@ -109,8 +118,8 @@ void main() {
         TemaMapa.reinoHelado.botonRedondo,
       );
       expect(
-        decoracion(tester, find.byKey(const Key('map-card-3'))).gradient,
-        PaletaAtardecer.tarjetaDestacada,
+        decoracion(tester, find.byKey(const Key('map-card-2'))).gradient,
+        isNot(TemaMapa.reinoHelado.tarjetaDestacada),
       );
     });
 
@@ -266,32 +275,31 @@ void main() {
       );
     });
 
-    testWidgets('En los demás mapas sigue la rueda de siempre', (tester) async {
-      await tablero(tester, mapa: mapaTres);
+    testWidgets('Sin temática (fuera de un reino) sigue la rueda de siempre', (
+      tester,
+    ) async {
+      await panelSinTema(tester);
 
       expect(find.byType(RuedaProgresoIniciales), findsOneWidget);
       expect(find.byType(CopoProgresoIniciales), findsNothing);
     });
   });
 
-  group('Widgets: los demás mapas no cambian', () {
-    testWidgets('Sin fondo propio, sin nieve y con título Tablero', (
+  group('Widgets: sin temática', () {
+    testWidgets('Fuera de un reino los paneles siguen en crema de atardecer', (
       tester,
     ) async {
-      await menu(tester);
-      await tester.tap(find.byKey(const Key('map-option-3')));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('fondo-mapa')), findsNothing);
-      expect(find.byType(NieveCayendo), findsNothing);
-      expect(find.text('Tablero'), findsOneWidget);
-    });
-
-    testWidgets('Sus paneles siguen en crema de atardecer', (tester) async {
-      await tablero(tester, mapa: mapaTres);
+      await panelSinTema(tester);
 
       final panel = decoracion(tester, find.byKey(const Key('setup-panel')));
       expect(panel.color, colorTarjeta);
+    });
+
+    testWidgets('Los otros reinos no tienen nieve', (tester) async {
+      await tablero(tester, mapa: mapaCuatro);
+
+      expect(find.byType(NieveCayendo), findsNothing);
+      expect(find.byType(CopoProgresoIniciales), findsNothing);
     });
   });
 
@@ -311,16 +319,16 @@ void main() {
       );
     });
 
-    testWidgets('Las demás salas dicen Mapa N', (tester) async {
+    testWidgets('Las demás salas dicen el nombre de su reino', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(body: TarjetaMapa(mapa: mapaTres)),
+          home: Scaffold(body: TarjetaMapa(mapa: mapaCuatro)),
         ),
       );
 
       expect(
         tester.widget<Text>(find.byKey(const Key('sala-mapa'))).data,
-        'Mapa 3',
+        'Reino de Slime',
       );
     });
   });
@@ -399,7 +407,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: PantallaConTema(
-            tema: TemaMapa.de(3),
+            tema: TemaMapa.de(5),
             child: Builder(
               builder: (context) => Text(TemaMapa.maybeOf(context)!.nombre),
             ),
@@ -407,7 +415,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Mapa 3'), findsOneWidget);
+      expect(find.text('Mapa 5'), findsOneWidget);
       expect(find.byType(FondoApp), findsNothing);
     });
 

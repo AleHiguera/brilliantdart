@@ -10,6 +10,12 @@ enum ParticulasMapa {
 
   /// Brasitas de fuego que suben.
   brasas,
+
+  /// Dulcecitos que caen girando.
+  dulces,
+
+  /// Hilos de slime que se estiran desde arriba hasta que la gota cae.
+  slime,
 }
 
 /// Dónde se ve cuántos de los 6 números iniciales van colocados.
@@ -22,6 +28,12 @@ enum IndicadorIniciales {
 
   /// Una llama de 6 lenguas de fuego.
   llama,
+
+  /// Un dulce de menta de 6 franjas en espiral.
+  menta,
+
+  /// Un charco de slime con 6 gotas colgando.
+  gota,
 }
 
 /// Cómo se ve cada mapa: su nombre y, si tiene, su temática (fondo, colores de
@@ -87,6 +99,18 @@ class TemaMapa {
 
   /// Si los 6 números iniciales se encienden en una llama.
   bool get llama => indicador == IndicadorIniciales.llama;
+
+  /// Si caen dulcecitos detrás del tablero.
+  bool get dulces => particulas == ParticulasMapa.dulces;
+
+  /// Si los 6 números iniciales se pintan en un dulce de menta.
+  bool get menta => indicador == IndicadorIniciales.menta;
+
+  /// Si cuelga y cae slime detrás del tablero.
+  bool get slime => particulas == ParticulasMapa.slime;
+
+  /// Si los 6 números iniciales se llenan en gotas de slime.
+  bool get gota => indicador == IndicadorIniciales.gota;
 
   /// Si el mapa tiene un nombre propio (no solo «Mapa N»).
   bool get tieneNombrePropio => nombre != 'Mapa $numero';
@@ -164,10 +188,84 @@ class TemaMapa {
     colorCielo: Color(0xFF8E1C12),
   );
 
+  /// El Mapa 3: el Reino Dulce, en rosas, lilas y menta pastel.
+  static const TemaMapa reinoDulce = TemaMapa(
+    numero: 3,
+    nombre: 'Reino Dulce',
+    imagenFondo: 'assets/imagenes/fondo_reino_dulce.jpg',
+    veloFondo: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0x33FFFFFF), Color(0x1AFFE6F2)],
+    ),
+    tarjeta: ColoresDulce.tarjeta,
+    bordeTarjeta: ColoresDulce.borde,
+    sombraTarjeta: ColoresDulce.sombra,
+    barra: LinearGradient(
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+      colors: [Color(0xF2FFDCEE), Color(0xF2EBDDFF)],
+    ),
+    lineaBarra: Color(0x99E07AB0),
+    tarjetaDestacada: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xF5FFF5FA), Color(0xEBFFD3E8)],
+    ),
+    botonRedondo: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFFF9BCB), ColoresDulce.rosa],
+    ),
+    particulas: ParticulasMapa.dulces,
+    indicador: IndicadorIniciales.menta,
+    icono: Icons.icecream,
+    colorIcono: ColoresDulce.rosa,
+    colorCielo: Color(0xFFA6DDE3),
+  );
+
+  /// El Mapa 4: el Reino de Slime, en verdes limón y oliva.
+  static const TemaMapa reinoSlime = TemaMapa(
+    numero: 4,
+    nombre: 'Reino de Slime',
+    imagenFondo: 'assets/imagenes/fondo_reino_slime.jpg',
+    veloFondo: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0x26FFFFE6), Color(0x14F2FFCC)],
+    ),
+    tarjeta: ColoresSlime.tarjeta,
+    bordeTarjeta: ColoresSlime.borde,
+    sombraTarjeta: ColoresSlime.sombra,
+    barra: LinearGradient(
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+      colors: [Color(0xF2F1F8C8), Color(0xF2D4EA8E)],
+    ),
+    lineaBarra: Color(0x998AAE2A),
+    tarjetaDestacada: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xF5FBFDEB), Color(0xEBDCEFA0)],
+    ),
+    botonRedondo: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFB8D94A), ColoresSlime.verde],
+    ),
+    particulas: ParticulasMapa.slime,
+    indicador: IndicadorIniciales.gota,
+    icono: Icons.water_drop,
+    colorIcono: ColoresSlime.verde,
+    colorCielo: Color(0xFF7D7A3C),
+  );
+
   /// El tema del mapa con ese número.
   static TemaMapa de(int numero) => switch (numero) {
     1 => reinoHelado,
     2 => reinoDelFuego,
+    3 => reinoDulce,
+    4 => reinoSlime,
     _ => TemaMapa(numero: numero, nombre: 'Mapa $numero'),
   };
 
@@ -205,6 +303,43 @@ abstract final class ColoresFuego {
 
   /// Lo que todavía no se enciende: durazno muy claro.
   static const Color apagado = Color(0xFFFFE3CC);
+}
+
+/// Los colores del Reino Dulce.
+abstract final class ColoresDulce {
+  /// Tarjetas: blanco rosado de merengue, casi opacas.
+  static const Color tarjeta = Color(0xF0FFF5FA);
+  static const Color borde = Color(0xFFF5A9CF);
+  static const Color sombra = Color(0x55B04A86);
+
+  /// Rosa chicle de los detalles.
+  static const Color rosa = Color(0xFFE0468F);
+
+  /// Rojo menta de las franjas y contornos del dulce.
+  static const Color menta = Color(0xFFD7263D);
+
+  /// Lo que todavía no se pinta: rosita muy claro.
+  static const Color vacio = Color(0xFFFFE4EF);
+}
+
+/// Los colores del Reino de Slime.
+abstract final class ColoresSlime {
+  /// Tarjetas: crema limón muy claro, casi opacas.
+  static const Color tarjeta = Color(0xF0F8FCE6);
+  static const Color borde = Color(0xFFB5CC4A);
+  static const Color sombra = Color(0x553F5410);
+
+  /// Verde slime de los detalles.
+  static const Color verde = Color(0xFF6E9A1E);
+
+  /// Verde oliva oscuro de los contornos.
+  static const Color contorno = Color(0xFF55741A);
+
+  /// El slime que cae: verde limón brillante.
+  static const Color baba = Color(0xFFB6D93A);
+
+  /// Lo que todavía no se llena: limón muy claro.
+  static const Color vacio = Color(0xFFEEF6CC);
 }
 
 /// Pone el tema de un mapa a todo lo que va dentro (tarjetas, barra...).

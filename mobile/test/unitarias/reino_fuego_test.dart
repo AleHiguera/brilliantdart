@@ -50,8 +50,8 @@ void main() {
       expect(tema.llama, isFalse);
     });
 
-    test('Los mapas 3 y 4 no tienen partículas y usan la rueda', () {
-      for (final n in [3, 4]) {
+    test('Un mapa sin reino no tiene partículas y usan la rueda', () {
+      for (final n in [5]) {
         expect(TemaMapa.de(n).particulas, ParticulasMapa.ninguna);
         expect(TemaMapa.de(n).indicador, IndicadorIniciales.rueda);
         expect(TemaMapa.de(n).icono, isNull);

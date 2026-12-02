@@ -6,6 +6,7 @@ import 'package:brilliant_mobile/fondo_app.dart';
 import 'package:brilliant_mobile/main.dart';
 import 'package:brilliant_mobile/paleta_atardecer.dart';
 import 'package:brilliant_mobile/servicio_auth.dart';
+import 'package:brilliant_mobile/tema_mapa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -20,6 +21,17 @@ BoxDecoration decoracion(WidgetTester tester, String clave) =>
     tester.widget<Container>(find.byKey(Key(clave))).decoration!
         as BoxDecoration;
 
+/// Baja en el menú hasta la tarjeta del mapa [n] (la lista solo construye lo
+/// que está a la vista).
+Future<void> verTarjeta(WidgetTester tester, int n) async {
+  await tester.scrollUntilVisible(
+    find.byKey(Key('map-card-$n')),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> menu(WidgetTester tester) async {
   await tester.pumpWidget(const BrilliantApp());
   await tester.pumpAndSettle();
@@ -27,23 +39,28 @@ Future<void> menu(WidgetTester tester) async {
 
 void main() {
   group('Widgets: tarjetas de los mapas', () {
-    testWidgets('Van en degradado crema, no en blanco', (tester) async {
-      await menu(tester);
-
-      final tarjeta = decoracion(tester, 'map-card-3');
-      expect(tarjeta.gradient, PaletaAtardecer.tarjetaDestacada);
-      expect(tarjeta.color, isNull);
-    });
-
-    testWidgets('Ya no tienen el borde negro: lo tienen durazno', (
+    testWidgets('Cada una va en el degradado de su reino, no en blanco', (
       tester,
     ) async {
       await menu(tester);
 
-      for (var n = 3; n <= 4; n++) {
-        await tester.ensureVisible(find.byKey(Key('map-card-$n')));
+      for (var n = 1; n <= 4; n++) {
+        await verTarjeta(tester, n);
+        final tarjeta = decoracion(tester, 'map-card-$n');
+        expect(tarjeta.gradient, TemaMapa.de(n).tarjetaDestacada);
+        expect(tarjeta.color, isNull);
+      }
+    });
+
+    testWidgets('Ya no tienen el borde negro: lo tienen de su reino', (
+      tester,
+    ) async {
+      await menu(tester);
+
+      for (var n = 1; n <= 4; n++) {
+        await verTarjeta(tester, n);
         final borde = decoracion(tester, 'map-card-$n').border! as Border;
-        expect(borde.top.color, PaletaAtardecer.borde);
+        expect(borde.top.color, TemaMapa.de(n).bordeTarjeta);
         expect(borde.top.color, isNot(Colors.black));
       }
     });
@@ -51,25 +68,32 @@ void main() {
     testWidgets('Tienen esquinas más redondas y sombra cálida', (tester) async {
       await menu(tester);
 
-      final tarjeta = decoracion(tester, 'map-card-3');
+      final tarjeta = decoracion(tester, 'map-card-4');
       expect(tarjeta.borderRadius, BorderRadius.circular(16));
       expect(tarjeta.boxShadow!.single.color, PaletaAtardecer.sombra);
     });
 
-    testWidgets('La flecha es terracota en vez de negra', (tester) async {
+    testWidgets('La flecha es del color de su reino en vez de negra', (
+      tester,
+    ) async {
       await menu(tester);
 
-      final flecha = decoracion(tester, 'map-arrow-3');
-      expect(flecha.gradient, PaletaAtardecer.botonRedondo);
-      expect(flecha.color, isNull);
+      for (var n = 1; n <= 4; n++) {
+        await verTarjeta(tester, n);
+        final flecha = decoracion(tester, 'map-arrow-$n');
+        expect(flecha.gradient, TemaMapa.de(n).botonRedondo);
+        expect(flecha.color, isNull);
+      }
     });
 
     testWidgets('Se siguen pudiendo tocar para abrir el mapa', (tester) async {
       await menu(tester);
-      await tester.tap(find.byKey(const Key('map-option-3')));
+      await tester.ensureVisible(find.byKey(const Key('map-option-4')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('map-option-4')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Tablero'), findsOneWidget);
+      expect(find.text('Reino de Slime'), findsOneWidget);
     });
 
     testWidgets('El fondo de la tarjeta deja que el toque se vea', (
@@ -124,7 +148,9 @@ void main() {
 
     testWidgets('En el tablero', (tester) async {
       await menu(tester);
-      await tester.tap(find.byKey(const Key('map-option-3')));
+      await tester.ensureVisible(find.byKey(const Key('map-option-4')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('map-option-4')));
       await tester.pumpAndSettle();
       await comprobarBarra(tester);
     });

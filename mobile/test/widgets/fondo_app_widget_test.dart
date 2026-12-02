@@ -149,10 +149,13 @@ void main() {
     ) async {
       await tester.pumpWidget(const BrilliantApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('map-option-3')));
+      await tester.ensureVisible(find.byKey(const Key('map-option-4')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('map-option-4')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('fondo-imagen')), findsOneWidget);
+      // Cada reino pone su propio fondo encima del de la app.
+      expect(find.byKey(const Key('fondo-mapa')), findsOneWidget);
       expect(
         tester.widget<AppBar>(find.byType(AppBar).last).flexibleSpace,
         isA<FondoBarra>(),
@@ -173,15 +176,18 @@ void main() {
       expect(campo.decoration.fillColor, rellenoCampo);
     });
 
-    testWidgets('Solo hay un fondo aunque se abran varias pantallas', (
+    testWidgets('Al abrir un reino: el fondo de la app y uno del reino', (
       tester,
     ) async {
       await tester.pumpWidget(const BrilliantApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('map-option-3')));
+      await tester.ensureVisible(find.byKey(const Key('map-option-4')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('map-option-4')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(FondoApp), findsOneWidget);
+      expect(find.byType(FondoApp), findsNWidgets(2));
+      expect(find.byKey(const Key('fondo-mapa')), findsOneWidget);
     });
   });
 }

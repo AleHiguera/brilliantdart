@@ -284,7 +284,7 @@ void main() {
       await crearSala(tester, ServidorFalso());
 
       expect(find.text('ABC234'), findsOneWidget);
-      expect(find.text('Mapa 3'), findsOneWidget);
+      expect(find.text('Reino Dulce'), findsOneWidget);
       expect(find.text('@ana (tú)'), findsOneWidget);
       expect(find.text('Anfitrión'), findsOneWidget);
       expect(find.text('1 de 4 espacios ocupados'), findsOneWidget);

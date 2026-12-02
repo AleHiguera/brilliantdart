@@ -82,14 +82,20 @@ void main() {
       );
     });
 
-    testWidgets('Cada reino tiene su dibujito: copo y llama', (tester) async {
+    testWidgets('Cada reino tiene su dibujito distinto', (tester) async {
       await menu(tester);
 
       expect(
         tester.widget<Icon>(find.byKey(const Key('map-icon-1'))).icon,
         Icons.ac_unit,
       );
-      expect(find.byKey(const Key('map-icon-3')), findsNothing);
+      expect(
+        tester.widget<Icon>(find.byKey(const Key('map-icon-2'))).icon,
+        Icons.local_fire_department,
+      );
+      final iconos = {for (var n = 1; n <= 4; n++) TemaMapa.de(n).icono};
+      expect(iconos.length, 4);
+      expect(iconos.contains(null), isFalse);
     });
   });
 

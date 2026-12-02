@@ -93,6 +93,8 @@ Future<GlobalKey> mostrar(WidgetTester tester, Widget app) async {
     imagenFondo,
     'assets/imagenes/fondo_reino_helado.jpg',
     'assets/imagenes/fondo_reino_fuego.jpg',
+    'assets/imagenes/fondo_reino_dulce.jpg',
+    'assets/imagenes/fondo_reino_slime.jpg',
   ]) {
     await tester.runAsync(
       () => precacheImage(
@@ -144,6 +146,27 @@ void main() {
     await tester.tap(find.byKey(const Key('map-option-2')));
     await esperar(tester);
     await guardar(tester, clave, 'fondo_fuego');
+  });
+
+  testWidgets('dulce', (tester) async {
+    final clave = await mostrar(tester, const BrilliantApp());
+    await tester.ensureVisible(find.byKey(const Key('map-option-3')));
+    await tester.tap(find.byKey(const Key('map-option-3')));
+    await esperar(tester);
+    await guardar(tester, clave, 'fondo_dulce');
+  });
+
+  testWidgets('slime', (tester) async {
+    final clave = await mostrar(tester, const BrilliantApp());
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('map-option-4')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await esperar(tester);
+    await tester.tap(find.byKey(const Key('map-option-4')));
+    await esperar(tester);
+    await guardar(tester, clave, 'fondo_slime');
   });
 
   testWidgets('salon', (tester) async {

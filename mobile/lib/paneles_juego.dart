@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:brilliant_mobile/copo_progreso.dart';
+import 'package:brilliant_mobile/gota_progreso.dart';
 import 'package:brilliant_mobile/llama_progreso.dart';
+import 'package:brilliant_mobile/menta_progreso.dart';
 import 'package:brilliant_mobile/tema_mapa.dart';
 import 'package:brilliantdart/validador_anclas.dart';
 import 'package:brilliant_mobile/colores_zonas.dart';
@@ -47,6 +49,12 @@ class PanelPreparacion extends StatelessWidget {
                   cantidad: cantidad,
                 ),
                 IndicadorIniciales.llama => LlamaProgresoIniciales(
+                  cantidad: cantidad,
+                ),
+                IndicadorIniciales.menta => MentaProgresoIniciales(
+                  cantidad: cantidad,
+                ),
+                IndicadorIniciales.gota => GotaProgresoIniciales(
                   cantidad: cantidad,
                 ),
                 IndicadorIniciales.rueda ||

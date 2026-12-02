@@ -338,10 +338,17 @@ void main() {
     ) async {
       await tester.pumpWidget(BrilliantApp(auth: auth()));
       await pasar(tester, 1);
-      await tester.tap(find.byKey(const Key('map-option-3')));
+      // La lista solo construye lo que está a la vista: se baja hasta el mapa.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('map-option-4')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await pasar(tester, 0.5);
+      await tester.tap(find.byKey(const Key('map-option-4')));
       await pasar(tester, 1);
 
-      expect(find.text('Tablero'), findsOneWidget);
+      expect(find.text('Reino de Slime'), findsOneWidget);
     });
   });
 }
