@@ -18,6 +18,7 @@ import 'package:brilliantdart/registro_zonas.dart';
 import 'package:brilliantdart/tablero.dart';
 import 'package:brilliantdart/tipoo.dart';
 import 'package:brilliantdart/validador_anclas.dart';
+import 'package:brilliant_mobile/tableros_rivales.dart';
 import 'package:brilliant_mobile/almacen_pestana.dart';
 import 'package:brilliant_mobile/colores_zonas.dart' as estilo;
 import 'package:brilliant_mobile/boton_silencio.dart';
@@ -755,6 +756,27 @@ class _TableroPageState extends State<TableroPage> {
         0;
   }
 
+  /// Los tableros de los demás en miniatura, mientras se juega en
+  /// multijugador; null si no hay que mostrar ninguno.
+  Widget? _tablerosRivales() {
+    final compartida = widget.compartida;
+    if (compartida == null ||
+        compartida.terminada ||
+        compartida.sala.tablerosEnJuego.isEmpty) {
+      return null;
+    }
+    return TablerosRivales(
+      mapa: widget.mapa,
+      tableros: compartida.sala.tablerosEnJuego,
+      puntos: PuntuacionMultijugador(
+        widget.mapa,
+        compartida.rondasPorZona,
+      ).puntos,
+      enPartida: compartida.sala.jugadores,
+      ronda: compartida.sala.ronda,
+    );
+  }
+
   Widget _tablaDePuntos() {
     final compartida = widget.compartida;
     if (compartida == null) return TablaPuntuacion(tablero: _tablero);
@@ -1442,11 +1464,20 @@ class _TableroPageState extends State<TableroPage> {
               child: _seccionInferior(movimientosDisponibles),
             );
             final tablero = _construirTablero(movimientosDisponibles);
+            // Arriba del tablero, en el espacio libre: cómo van los demás.
+            final rivales = _tablerosRivales();
 
             if (mostrarHistorialLateral) {
               return Row(
                 children: [
-                  Expanded(child: tablero),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        ?rivales,
+                        Expanded(child: tablero),
+                      ],
+                    ),
+                  ),
                   SizedBox(
                     width: 320,
                     child: SingleChildScrollView(
@@ -1484,6 +1515,7 @@ class _TableroPageState extends State<TableroPage> {
 
             return Column(
               children: [
+                ?rivales,
                 Expanded(child: tablero),
                 ConstrainedBox(
                   constraints: BoxConstraints(

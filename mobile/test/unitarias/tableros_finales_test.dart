@@ -18,6 +18,7 @@ final String deLuis = '1${'0' * 48}';
 Map<String, Object> salaJson({
   bool terminada = false,
   Object? tablerosFinales,
+  Object? tablerosEnJuego,
   int ronda = 1,
   List<String> jugaron = const [],
 }) => {
@@ -41,6 +42,7 @@ Map<String, Object> salaJson({
   'terminada': terminada,
   'ganadores': terminada ? ['ana'] : <String>[],
   'tablerosFinales': ?tablerosFinales,
+  'tablerosEnJuego': ?tablerosEnJuego,
 };
 
 http.Response json(Map<String, Object> datos) =>
@@ -209,5 +211,32 @@ void main() {
         expect(peticiones.single.bodyFields['tablero'], vacio);
       },
     );
+  });
+
+  group('Unitarias: tableros de los demás mientras se juega', () {
+    Future<SalaPartida> leer(Object? tableros) => servicio(
+      (_) async => json(salaJson(tablerosEnJuego: tableros)),
+    ).consultar('ABC234');
+
+    test('Lee el tablero de cada uno de los demás, en orden', () async {
+      final sala = await leer({'luis': deLuis, 'eva': deAna});
+
+      expect(sala.tablerosEnJuego, {'luis': deLuis, 'eva': deAna});
+      expect(sala.tablerosEnJuego.keys, ['luis', 'eva']);
+      // No se confunden con los del final.
+      expect(sala.tablerosFinales, isEmpty);
+    });
+
+    test('Un servidor anterior no los manda: no hay ninguno', () async {
+      final sala = await leer(null);
+
+      expect(sala.tablerosEnJuego, isEmpty);
+    });
+
+    test('Uno que no se puede leer se deja fuera sin romper la sala', () async {
+      final sala = await leer({'luis': deLuis, 'eva': 'basura', 'leo': 3});
+
+      expect(sala.tablerosEnJuego, {'luis': deLuis});
+    });
   });
 }

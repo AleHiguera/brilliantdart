@@ -29,6 +29,7 @@ class SalaPartida {
     this.ganadores = const [],
     this.porAbandono = false,
     this.tablerosFinales = const {},
+    this.tablerosEnJuego = const {},
     this.elos = const {},
     this.resultadosElo = const {},
   });
@@ -95,6 +96,7 @@ class SalaPartida {
         ganadores: ganadores.cast<String>(),
         porAbandono: datos['porAbandono'] as bool? ?? false,
         tablerosFinales: _leerTableros(datos['tablerosFinales']),
+        tablerosEnJuego: _leerTableros(datos['tablerosEnJuego']),
         elos: _leerElos(datos['elos']),
         resultadosElo: _leerResultadosElo(datos['resultadosElo']),
       );
@@ -221,6 +223,12 @@ class SalaPartida {
   /// Con la partida terminada, cómo quedó el tablero de cada uno de los que
   /// empezaron, también de quien abandonó (ver `TableroTexto`).
   final Map<String, String> tablerosFinales;
+
+  /// Mientras se juega, cómo quedó el tablero de cada uno de los demás al
+  /// cerrar la ronda anterior (el propio no viene). Se actualiza al terminar
+  /// cada ronda, no al mover, para que nadie copie el movimiento de otro. Un
+  /// servidor anterior no lo envía.
+  final Map<String, String> tablerosEnJuego;
 
   /// El ELO de cada jugador: en la sala de espera y durante la partida, el que
   /// tenía antes de jugar (también el de quien abandonó).

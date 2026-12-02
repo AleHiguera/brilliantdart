@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:brilliant_mobile/tableros_finales.dart';
+import 'package:brilliant_mobile/tableros_rivales.dart';
 import 'package:brilliantdart/mapa_uno.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -88,5 +89,52 @@ void main() {
         '${Platform.environment['CAPTURAS']}/tableros_finales.png',
       ).writeAsBytesSync(png!.buffer.asUint8List());
     });
+  });
+
+  testWidgets('rivales', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 700 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final clave = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: 'Roboto'),
+        // Alrededor de todo, para que la ventana en grande salga en la foto.
+        builder: (context, pantalla) =>
+            RepaintBoundary(key: clave, child: pantalla),
+        home: Scaffold(
+          backgroundColor: const Color(0xFFCFE6F7),
+          body: Column(
+            children: [
+              const SizedBox(height: 20),
+              TablerosRivales(
+                mapa: mapaUno,
+                tableros: {
+                  'pepe': tablero(2),
+                  'sofi': tablero(4),
+                  'tito': tablero(5),
+                },
+                puntos: const {'pepe': 12, 'sofi': 7},
+                enPartida: const ['aaale', 'pepe', 'sofi'],
+                ronda: 6,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Future<void> foto(String nombre) => tester.runAsync(() async {
+      final limite =
+          clave.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final imagen = await limite.toImage(pixelRatio: 2);
+      final png = await imagen.toByteData(format: ui.ImageByteFormat.png);
+      File(
+        '${Platform.environment['CAPTURAS']}/$nombre.png',
+      ).writeAsBytesSync(png!.buffer.asUint8List());
+    });
+    await foto('rivales_tira');
+    await tester.tap(find.byKey(const Key('rival-pepe')));
+    await tester.pumpAndSettle();
+    await foto('rivales_grande');
   });
 }

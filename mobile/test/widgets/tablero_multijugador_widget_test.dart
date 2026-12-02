@@ -11,6 +11,8 @@ import 'package:brilliant_mobile/partida_compartida.dart';
 import 'package:brilliant_mobile/tabla_puntos_partida.dart';
 import 'package:brilliant_mobile/servicio_auth.dart';
 import 'package:brilliant_mobile/servicio_partidas.dart';
+import 'package:brilliant_mobile/tableros_finales.dart' show TableroMini;
+import 'package:brilliant_mobile/tableros_rivales.dart';
 import 'package:brilliant_mobile/vigilante_sala.dart';
 import 'package:brilliantdart/mapa.dart';
 import 'package:brilliantdart/mapa_cuatro.dart';
@@ -59,6 +61,9 @@ class ServidorFalso {
   /// Lo que manda el servidor al terminar: el tablero final de cada uno.
   Map<String, String> tablerosFinales = {};
 
+  /// Mientras se juega: cómo quedó el tablero de los demás en la ronda pasada.
+  Map<String, String> tablerosEnJuego = {};
+
   /// El ELO de cada jugador y, al terminar, cómo le cambió a cada uno.
   Map<String, int> elos = {};
   Map<String, Object> resultadosElo = {};
@@ -105,6 +110,7 @@ class ServidorFalso {
     'tablerosFinales': tablerosFinales,
     'elos': elos,
     'resultadosElo': resultadosElo,
+    'tablerosEnJuego': tablerosEnJuego,
   };
 
   Iterable<http.Request> de(String accion) =>
@@ -2653,6 +2659,137 @@ void main() {
       );
 
       expect(find.byKey(const Key('registro-zonas')), findsNothing);
+    });
+  });
+
+  group('Widgets: los tableros de los demás mientras se juega', () {
+    /// El tablero de luis con un 5 en la primera celda y lo demás vacío.
+    final deLuis = '5${'0' * 48}';
+
+    Finder enTira(Finder buscado) => find.descendant(
+      of: find.byKey(const Key('tableros-rivales')),
+      matching: buscado,
+    );
+
+    testWidgets('Arriba del tablero se ve el de cada uno de los demás', (
+      tester,
+    ) async {
+      final servidor = enRonda()..tablerosEnJuego = {'luis': deLuis};
+      await abrirTablero(tester, servidor);
+
+      expect(find.byKey(const Key('tableros-rivales')), findsOneWidget);
+      expect(enTira(find.byKey(const Key('rival-luis'))), findsOneWidget);
+      expect(enTira(find.text('@luis')), findsOneWidget);
+      expect(enTira(find.text('5')), findsOneWidget);
+      // Va arriba del tablero propio, no lo tapa.
+      final tira = tester.getRect(find.byKey(const Key('tableros-rivales')));
+      final (fila, columna) = mapaUno.celdasIniciales.first;
+      final celda = tester.getRect(
+        find.byKey(Key('initial-cell-$fila-$columna')),
+      );
+      expect(tira.bottom, lessThanOrEqualTo(celda.top));
+    });
+
+    testWidgets('El propio no sale en la tira', (tester) async {
+      final servidor = enRonda()..tablerosEnJuego = {'luis': deLuis};
+      await abrirTablero(tester, servidor);
+
+      expect(enTira(find.byKey(const Key('rival-ana'))), findsNothing);
+    });
+
+    testWidgets('Dice los puntos de cada uno', (tester) async {
+      final servidor = enRonda()
+        ..tablerosEnJuego = {'luis': deLuis}
+        ..zonas = {
+          '1': {'luis': 1},
+        };
+      await abrirTablero(tester, servidor);
+
+      final puntos = tester
+          .widget<Text>(find.byKey(const Key('rival-puntos-luis')))
+          .data!;
+      expect(puntos, endsWith(' pts'));
+      expect(puntos, isNot('0 pts'));
+    });
+
+    testWidgets('Al tocarlo se ve en grande, y se puede cerrar', (
+      tester,
+    ) async {
+      final servidor = enRonda()..tablerosEnJuego = {'luis': deLuis};
+      await abrirTablero(tester, servidor);
+
+      await tester.tap(find.byKey(const Key('rival-luis')));
+      await tester.pumpAndSettle();
+
+      final ventana = find.byKey(const Key('rival-ampliado'));
+      expect(ventana, findsOneWidget);
+      expect(
+        find.descendant(of: ventana, matching: find.text('@luis')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: ventana, matching: find.text('5')),
+        findsOneWidget,
+      );
+      // En la ronda 1 se ve cómo empezó.
+      expect(find.text('Así empezó su tablero'), findsOneWidget);
+      // Es mucho más grande que la miniatura.
+      final grande = tester.getSize(
+        find.descendant(of: ventana, matching: find.byType(TableroMini)),
+      );
+      expect(grande.width, greaterThan(TablerosRivales.ladoMini * 2.5));
+
+      await tester.tap(find.byKey(const Key('rival-ampliado-cerrar')));
+      await tester.pumpAndSettle();
+      expect(ventana, findsNothing);
+    });
+
+    testWidgets('Se actualiza al llegar la siguiente ronda', (tester) async {
+      final servidor = enRonda()..tablerosEnJuego = {'luis': deLuis};
+      await abrirTablero(tester, servidor);
+      expect(enTira(find.text('4')), findsNothing);
+
+      // Se cerró la ronda: luis puso un 4 y el servidor manda la foto nueva.
+      servidor
+        ..tablerosEnJuego = {'luis': '54${'0' * 47}'}
+        ..lanzar();
+      await siguienteConsulta(tester);
+
+      expect(enTira(find.text('5')), findsOneWidget);
+      expect(enTira(find.text('4')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('rival-luis')));
+      await tester.pumpAndSettle();
+      expect(find.text('Así iba al terminar la ronda 1'), findsOneWidget);
+    });
+
+    testWidgets('Quien abandonó se marca, pero su tablero sigue', (
+      tester,
+    ) async {
+      final servidor = enRonda()
+        ..jugadores = ['ana', 'luis']
+        ..tablerosEnJuego = {'luis': deLuis, 'eva': '3${'0' * 48}'};
+      await abrirTablero(tester, servidor);
+
+      expect(enTira(find.byKey(const Key('rival-eva'))), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('rival-puntos-eva'))).data,
+        'Abandonó',
+      );
+    });
+
+    testWidgets('Mientras se ponen los números iniciales no hay tira', (
+      tester,
+    ) async {
+      await abrirTablero(tester, ServidorFalso());
+
+      expect(find.byKey(const Key('tableros-rivales')), findsNothing);
+    });
+
+    testWidgets('Un servidor que no los manda no rompe nada', (tester) async {
+      await abrirTablero(tester, enRonda());
+
+      expect(find.byKey(const Key('tableros-rivales')), findsNothing);
+      expect(dados(), findsOneWidget);
     });
   });
 }
