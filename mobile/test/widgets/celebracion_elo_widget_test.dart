@@ -4,6 +4,7 @@
 import 'package:brilliant_mobile/celebracion_elo.dart';
 import 'package:brilliant_mobile/datos_sala.dart';
 import 'package:brilliant_mobile/decoraciones.dart';
+import 'package:brilliant_mobile/npc_elo_fuego.dart';
 import 'package:brilliant_mobile/npcs_elo_helado.dart';
 import 'package:brilliant_mobile/panel_fin_compartido.dart';
 import 'package:brilliant_mobile/pintores_npc.dart';
@@ -418,11 +419,12 @@ void main() {
       expect(contador(tester), '32');
     });
 
-    testWidgets('Si quedé igual no sale nadie', (tester) async {
+    testWidgets('Si quedé igual, se encogen de hombros', (tester) async {
       await mostrar(tester, igual, tema: TemaMapa.reinoHelado);
 
-      expect(find.byKey(const Key('rey-hielo')), findsNothing);
-      expect(find.byKey(const Key('pinguino')), findsNothing);
+      expect(find.byKey(const Key('npcs-elo-helado-da-igual')), findsOneWidget);
+      expect(rey(tester).encogido, isTrue);
+      expect(pinguino(tester).encogido, isTrue);
     });
 
     testWidgets('Con «reducir movimiento» se ven quietos', (tester) async {
@@ -443,7 +445,6 @@ void main() {
     ) async {
       for (final tema in <TemaMapa?>[
         null,
-        TemaMapa.reinoDelFuego,
         TemaMapa.reinoDulce,
         TemaMapa.reinoSlime,
       ]) {
@@ -493,6 +494,256 @@ void main() {
           matching: find.byKey(const Key('npcs-elo-helado-festejan')),
         ),
         findsOneWidget,
+      );
+    });
+  });
+
+  group('Widgets: la princesa de fuego en el Reino del Fuego', () {
+    setUp(() => Decoraciones.animadas = true);
+    tearDown(() => Decoraciones.animadas = false);
+
+    PintorPrincesaFuego princesa(WidgetTester tester) =>
+        tester
+                .widget<CustomPaint>(find.byKey(const Key('princesa-fuego')))
+                .painter!
+            as PintorPrincesaFuego;
+
+    double altura(WidgetTester tester) => tester
+        .widget<Positioned>(
+          find
+              .ancestor(
+                of: find.byKey(const Key('princesa-fuego')),
+                matching: find.byType(Positioned),
+              )
+              .first,
+        )
+        .bottom!;
+
+    Finder pintadoCon<T>() =>
+        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is T);
+
+    testWidgets('Si gané, festeja entre brasas', (tester) async {
+      await mostrar(tester, gane, tema: TemaMapa.reinoDelFuego);
+
+      expect(find.byKey(const Key('npc-elo-fuego-festeja')), findsOneWidget);
+      expect(princesa(tester).feliz, isTrue);
+      expect(find.byKey(const Key('brasas-festejo')), findsOneWidget);
+      expect(find.text('¡Ganaste ELO!'), findsOneWidget);
+    });
+
+    testWidgets('Sale ella sola: ni la moneda, ni el rey, ni el monito', (
+      tester,
+    ) async {
+      await mostrar(tester, gane, tema: TemaMapa.reinoDelFuego);
+
+      expect(pintadoCon<PintorMoneda>(), findsNothing);
+      expect(find.byKey(const Key('rey-hielo')), findsNothing);
+      expect(find.byKey(const Key('pinguino')), findsNothing);
+      // Las monedas siguen saltando.
+      expect(find.byKey(const Key('monedas')), findsOneWidget);
+
+      await mostrar(tester, perdi, tema: TemaMapa.reinoDelFuego);
+      expect(find.byKey(const Key('monito-triste')), findsNothing);
+      expect(find.byKey(const Key('rey-hielo')), findsNothing);
+    });
+
+    testWidgets('Brinca, titila su llama y al final se calma', (tester) async {
+      await mostrar(tester, gane, tema: TemaMapa.reinoDelFuego);
+      final alturas = <double>{};
+      final llamas = <double>{};
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+        alturas.add(altura(tester));
+        llamas.add(princesa(tester).meneo);
+      }
+      expect(alturas.any((a) => a > 0), isTrue);
+      expect(llamas.length, greaterThan(1));
+
+      await pasar(tester, 3000);
+      expect(altura(tester), 0);
+    });
+
+    testWidgets('Si perdí, llora bajo la nubecita y no brinca', (tester) async {
+      await mostrar(tester, perdi, tema: TemaMapa.reinoDelFuego);
+      await pasar(tester, 300);
+      final lagrima = princesa(tester).lagrima;
+      await pasar(tester, 200);
+
+      expect(find.byKey(const Key('npc-elo-fuego-triste')), findsOneWidget);
+      expect(princesa(tester).feliz, isFalse);
+      expect(princesa(tester).lagrima, isNot(lagrima));
+      expect(pintadoCon<PintorNubeTriste>(), findsOneWidget);
+      expect(find.byKey(const Key('brasas-festejo')), findsNothing);
+      expect(find.byKey(const Key('monedas')), findsNothing);
+      expect(altura(tester), 0);
+      expect(find.text('Perdiste ELO'), findsOneWidget);
+    });
+
+    testWidgets('Con «reducir movimiento» se ve quieta', (tester) async {
+      await mostrar(
+        tester,
+        gane,
+        tema: TemaMapa.reinoDelFuego,
+        reducirMovimiento: true,
+      );
+
+      expect(princesa(tester).feliz, isTrue);
+      expect(altura(tester), 0);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+
+    testWidgets('En el Reino Helado no sale ella', (tester) async {
+      await mostrar(tester, gane, tema: TemaMapa.reinoHelado);
+
+      expect(find.byKey(const Key('princesa-fuego')), findsNothing);
+      expect(find.byKey(const Key('rey-hielo')), findsOneWidget);
+    });
+  });
+
+  group('Widgets: si el ELO no cambió', () {
+    setUp(() => Decoraciones.animadas = true);
+    tearDown(() => Decoraciones.animadas = false);
+
+    Finder tarjeta() => find.byKey(const Key('elo-igual'));
+
+    Finder enTarjeta(Finder buscado) =>
+        find.descendant(of: tarjeta(), matching: buscado);
+
+    testWidgets('En el Reino Helado: el rey y el pingüino, «Ni fu ni fa»', (
+      tester,
+    ) async {
+      await mostrar(tester, igual, tema: TemaMapa.reinoHelado);
+
+      expect(tarjeta(), findsOneWidget);
+      expect(enTarjeta(find.byKey(const Key('rey-hielo'))), findsOneWidget);
+      expect(enTarjeta(find.byKey(const Key('pinguino'))), findsOneWidget);
+      expect(enTarjeta(find.text('Ni fu ni fa')), findsOneWidget);
+      expect(enTarjeta(find.text('Tu ELO no cambió')), findsOneWidget);
+      expect(enTarjeta(find.text('±0')), findsOneWidget);
+      expect(contador(tester), '500');
+    });
+
+    testWidgets('En el Reino del Fuego: la princesa, «Ni fu ni fa»', (
+      tester,
+    ) async {
+      await mostrar(tester, igual, tema: TemaMapa.reinoDelFuego);
+
+      expect(tarjeta(), findsOneWidget);
+      expect(
+        enTarjeta(find.byKey(const Key('npc-elo-fuego-da-igual'))),
+        findsOneWidget,
+      );
+      final princesa =
+          tester
+                  .widget<CustomPaint>(find.byKey(const Key('princesa-fuego')))
+                  .painter!
+              as PintorPrincesaFuego;
+      expect(princesa.encogido, isTrue);
+      expect(princesa.feliz, isFalse);
+      expect(enTarjeta(find.text('Ni fu ni fa')), findsOneWidget);
+      expect(enTarjeta(find.text('±0')), findsOneWidget);
+      // Ni festeja ni llora: sin brasas, sin nube, sin monedas.
+      expect(find.byKey(const Key('brasas-festejo')), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is PintorNubeTriste,
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('monedas')), findsNothing);
+    });
+
+    testWidgets('Se encogen de hombros: suben y bajan, sin brincar', (
+      tester,
+    ) async {
+      await mostrar(tester, igual, tema: TemaMapa.reinoHelado);
+      final hombros = <double>{};
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+        final rey =
+            tester
+                    .widget<CustomPaint>(find.byKey(const Key('rey-hielo')))
+                    .painter!
+                as PintorReyHielo;
+        hombros.add(rey.meneo);
+      }
+      expect(hombros.length, greaterThan(1));
+      final alturaRey = tester
+          .widget<Positioned>(
+            find
+                .ancestor(
+                  of: find.byKey(const Key('rey-hielo')),
+                  matching: find.byType(Positioned),
+                )
+                .first,
+          )
+          .bottom;
+      expect(alturaRey, 0);
+    });
+
+    testWidgets('El globito no tapa el texto', (tester) async {
+      for (final tema in [TemaMapa.reinoHelado, TemaMapa.reinoDelFuego]) {
+        await mostrar(tester, igual, tema: tema);
+        final globo = tester.getRect(find.byKey(const Key('globo-da-igual')));
+        final texto = tester.getRect(find.text('Tu ELO no cambió'));
+        expect(globo.overlaps(texto), isFalse, reason: tema.nombre);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('En los mapas sin personajes sigue sin salir nada', (
+      tester,
+    ) async {
+      for (final tema in <TemaMapa?>[
+        null,
+        TemaMapa.reinoDulce,
+        TemaMapa.reinoSlime,
+      ]) {
+        await mostrar(tester, igual, tema: tema);
+        expect(tarjeta(), findsNothing, reason: tema?.nombre ?? 'sin tema');
+        expect(find.byKey(const Key('elo-contador')), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('Con «reducir movimiento» se ven quietos', (tester) async {
+      await mostrar(
+        tester,
+        igual,
+        tema: TemaMapa.reinoDelFuego,
+        reducirMovimiento: true,
+      );
+
+      expect(tarjeta(), findsOneWidget);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+  });
+
+  group('Unitarias: la pose «da igual»', () {
+    test('Los hombros suben y bajan entre 0 y 1', () {
+      for (var t = 0.0; t < 4; t += 0.05) {
+        expect(NpcsEloHelado.encogimiento(t, 0), inInclusiveRange(0, 1));
+      }
+    });
+
+    test('Encogido o no, se vuelve a pintar', () {
+      expect(
+        const PintorReyHielo(
+          feliz: false,
+        ).shouldRepaint(const PintorReyHielo(feliz: false, encogido: true)),
+        isTrue,
+      );
+      expect(
+        const PintorPinguino(
+          feliz: false,
+        ).shouldRepaint(const PintorPinguino(feliz: false, encogido: true)),
+        isTrue,
+      );
+      expect(
+        const PintorPrincesaFuego(feliz: false).shouldRepaint(
+          const PintorPrincesaFuego(feliz: false, encogido: true),
+        ),
+        isTrue,
       );
     });
   });

@@ -1,6 +1,8 @@
 // Prueba unitaria: el tema del Reino del Fuego (Mapa 2), las brasas que suben
 // y la llama de los números iniciales.
 
+import 'package:brilliant_mobile/npc_elo_fuego.dart';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'package:brilliant_mobile/chispas.dart';
@@ -303,6 +305,72 @@ void main() {
     test('Lo que falta por encender es durazno claro, de tono cálido', () {
       expect(calido(ColoresFuego.apagado), isTrue);
       expect(ColoresFuego.apagado.computeLuminance(), greaterThan(0.75));
+    });
+  });
+
+  group('Unitarias: la princesa de fuego en el ELO', () {
+    test('Solo el Reino del Fuego la tiene', () {
+      expect(TemaMapa.reinoDelFuego.npcsElo, NpcsElo.princesaFuego);
+      expect(TemaMapa.reinoHelado.npcsElo, NpcsElo.reyYPinguino);
+      for (final n in [3, 4, 5]) {
+        expect(TemaMapa.de(n).npcsElo, NpcsElo.monito, reason: 'Mapa $n');
+      }
+    });
+
+    test('Las brasas suben de abajo hacia arriba y vuelven a empezar', () {
+      for (var t = 0.0; t < 4; t += 0.05) {
+        for (var i = 0; i < PintorBrasasFestejo.salidas.length; i++) {
+          final subida = PintorBrasasFestejo.subida(t, i);
+          expect(subida, greaterThanOrEqualTo(0));
+          expect(subida, lessThan(1));
+        }
+      }
+      expect(
+        PintorBrasasFestejo.subida(0.1, 0),
+        lessThan(PintorBrasasFestejo.subida(0.5, 0)),
+      );
+    });
+
+    test('Se vuelve a pintar solo si cambia algo', () {
+      const feliz = PintorPrincesaFuego(feliz: true, meneo: 0.3);
+      expect(
+        feliz.shouldRepaint(const PintorPrincesaFuego(feliz: true, meneo: 0.3)),
+        isFalse,
+      );
+      expect(
+        feliz.shouldRepaint(
+          const PintorPrincesaFuego(feliz: false, meneo: 0.3),
+        ),
+        isTrue,
+      );
+      expect(
+        feliz.shouldRepaint(const PintorPrincesaFuego(feliz: true, meneo: 0.1)),
+        isTrue,
+      );
+      expect(
+        const PintorBrasasFestejo(
+          tiempo: 1,
+        ).shouldRepaint(const PintorBrasasFestejo(tiempo: 1.2)),
+        isTrue,
+      );
+    });
+
+    test('Se dibuja feliz y triste, de cualquier tamaño', () {
+      for (final feliz in [true, false]) {
+        for (final escala in [0.5, 1.0, 2.0]) {
+          final grabadora = ui.PictureRecorder();
+          final lienzo = ui.Canvas(grabadora);
+          PintorPrincesaFuego(
+            feliz: feliz,
+            meneo: -1,
+            lagrima: 0.7,
+          ).paint(lienzo, tamanoPrincesaFuego * escala);
+          const PintorBrasasFestejo(
+            tiempo: 0.4,
+          ).paint(lienzo, const Size(64, 86));
+          expect(grabadora.endRecording(), isNotNull);
+        }
+      }
     });
   });
 }

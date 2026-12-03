@@ -45,6 +45,10 @@ enum NpcsElo {
   /// El rey de hielo y su pingüino: festejan si subió y se ponen tristes si
   /// bajó.
   reyYPinguino,
+
+  /// La princesa de fuego: brinca entre brasas si subió; si bajó, su llama se
+  /// apaga un poco y llora bajo la nubecita.
+  princesaFuego,
 }
 
 /// Cómo se ve cada mapa: su nombre y, si tiene, su temática (fondo, colores de
@@ -199,6 +203,7 @@ class TemaMapa {
     ),
     particulas: ParticulasMapa.brasas,
     indicador: IndicadorIniciales.llama,
+    npcsElo: NpcsElo.princesaFuego,
     icono: Icons.local_fire_department,
     colorIcono: ColoresFuego.naranja,
     colorCielo: Color(0xFF8E1C12),

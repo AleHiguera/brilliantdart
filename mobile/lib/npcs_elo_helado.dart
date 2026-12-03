@@ -142,9 +142,19 @@ void _manoConGarras(Canvas canvas, Offset centro, double direccion) {
 /// nariz larguísima y túnica azul. Feliz levanta las manos; triste las
 /// apoya abajo y llora.
 class PintorReyHielo extends CustomPainter {
-  const PintorReyHielo({required this.feliz, this.meneo = 0, this.lagrima = 0});
+  const PintorReyHielo({
+    required this.feliz,
+    this.meneo = 0,
+    this.lagrima = 0,
+    this.encogido = false,
+  });
 
   final bool feliz;
+
+  /// «Da igual»: se encoge de hombros con las manos abiertas hacia arriba,
+  /// las cejas levantadas y la boca recta (cuando el ELO no cambió). Con esto
+  /// [meneo] (0 a 1) es cuánto sube los hombros.
+  final bool encogido;
 
   /// De −1 a 1: cuánto se mueven las manos al festejar.
   final double meneo;
@@ -168,6 +178,29 @@ class PintorReyHielo extends CustomPainter {
         ..addRRect(RRect.fromLTRBR(3, 30, 41, 63.5, const Radius.circular(12))),
       ColoresNpcHelado.tunica,
     );
+
+    if (encogido) {
+      // Encogido de hombros: las manos a los lados, abiertas hacia arriba.
+      final sube = meneo * 1.6;
+      final izquierda = Offset(0.5, 36 - sube);
+      final derecha = Offset(43.5, 36 - sube);
+      _brazo(
+        canvas,
+        const Offset(7, 42),
+        izquierda,
+        ColoresNpcHelado.tunica,
+        3.2,
+      );
+      _brazo(
+        canvas,
+        const Offset(37, 42),
+        derecha,
+        ColoresNpcHelado.tunica,
+        3.2,
+      );
+      _manoConGarras(canvas, izquierda, -math.pi * 0.62);
+      _manoConGarras(canvas, derecha, -math.pi * 0.38);
+    }
 
     // Festejando, los brazos van arriba (detrás de la barba).
     if (feliz) {
@@ -229,7 +262,12 @@ class PintorReyHielo extends CustomPainter {
 
     // La sonrisa (o la boca triste), en la barba debajo de la cara.
     final boca = Path();
-    if (feliz) {
+    if (encogido) {
+      // Una boca recta, un poquito chueca: «ni modo».
+      boca
+        ..moveTo(15, 38.6)
+        ..lineTo(29, 37.6);
+    } else if (feliz) {
       boca
         ..moveTo(13.5, 36)
         ..quadraticBezierTo(22, 40.5, 30.5, 36);
@@ -241,13 +279,14 @@ class PintorReyHielo extends CustomPainter {
     canvas.drawPath(boca, _linea);
 
     // Los ojos grandes.
-    _ojo(canvas, const Offset(17, 25.5), 3.4, feliz: feliz);
-    _ojo(canvas, const Offset(27, 25.5), 3.4, feliz: feliz);
+    _ojo(canvas, const Offset(17, 25.5), 3.4, feliz: feliz || encogido);
+    _ojo(canvas, const Offset(27, 25.5), 3.4, feliz: feliz || encogido);
 
     // Las cejas blancas esponjadas: tristes se levantan por dentro.
     for (final (x, lado) in [(16.5, -1.0), (27.5, 1.0)]) {
-      final adentro = feliz ? 21.0 : 19.8;
-      final afuera = feliz ? 20.4 : 21.8;
+      // Encogido, las cejas se levantan parejas: «¿y qué?».
+      final adentro = encogido ? 19.4 : (feliz ? 21.0 : 19.8);
+      final afuera = encogido ? 19.0 : (feliz ? 20.4 : 21.8);
       _figura(
         canvas,
         Path()
@@ -312,7 +351,7 @@ class PintorReyHielo extends CustomPainter {
     }
 
     // Triste, las manitas se apoyan abajo, como asomándose.
-    if (!feliz) {
+    if (!feliz && !encogido) {
       _manoConGarras(canvas, const Offset(9, 61), math.pi / 2);
       _manoConGarras(canvas, const Offset(35, 61), math.pi / 2);
       _lagrima(canvas, const Offset(14, 29.5), lagrima);
@@ -324,7 +363,8 @@ class PintorReyHielo extends CustomPainter {
   bool shouldRepaint(PintorReyHielo anterior) =>
       anterior.feliz != feliz ||
       anterior.meneo != meneo ||
-      anterior.lagrima != lagrima;
+      anterior.lagrima != lagrima ||
+      anterior.encogido != encogido;
 }
 
 /// El pingüino: cuerpo negro como capucha alrededor de una cara y panza
@@ -336,9 +376,14 @@ class PintorPinguino extends CustomPainter {
     required this.feliz,
     this.aleteo = 0,
     this.lagrima = 0,
+    this.encogido = false,
   });
 
   final bool feliz;
+
+  /// «Da igual»: abre las aletas a los lados, como encogiéndose de hombros.
+  /// Con esto [aleteo] (0 a 1) es cuánto las sube.
+  final bool encogido;
 
   /// De −1 a 1: cuánto aletea al festejar.
   final double aleteo;
@@ -356,7 +401,9 @@ class PintorPinguino extends CustomPainter {
       );
 
     // Las aletas, detrás del cuerpo.
-    final (izquierda, derecha) = feliz
+    final (izquierda, derecha) = encogido
+        ? (Offset(0.2, 20 - aleteo * 2), Offset(31.8, 20 - aleteo * 2))
+        : feliz
         ? (Offset(0.8, 12 + aleteo * 2.2), Offset(31.2, 12 - aleteo * 2.2))
         : (const Offset(2.2, 33), const Offset(29.8, 33));
     _brazo(
@@ -402,8 +449,9 @@ class PintorPinguino extends CustomPainter {
     );
 
     // Los ojos enormes, separados, con contorno grueso.
-    _ojo(canvas, const Offset(11.8, 13), 3.6, feliz: feliz, grosor: 1.5);
-    _ojo(canvas, const Offset(20.2, 13), 3.6, feliz: feliz, grosor: 1.5);
+    final mira = feliz || encogido;
+    _ojo(canvas, const Offset(11.8, 13), 3.6, feliz: mira, grosor: 1.5);
+    _ojo(canvas, const Offset(20.2, 13), 3.6, feliz: mira, grosor: 1.5);
 
     // El pico largo, que apunta hacia abajo.
     _figura(
@@ -411,7 +459,7 @@ class PintorPinguino extends CustomPainter {
       Path()
         ..moveTo(14, 16.8)
         ..lineTo(18, 16.8)
-        ..lineTo(16, feliz ? 23.5 : 24.5)
+        ..lineTo(16, feliz || encogido ? 23.5 : 24.5)
         ..close(),
       ColoresNpcHelado.pico,
     );
@@ -445,7 +493,9 @@ class PintorPinguino extends CustomPainter {
       )
       ..drawCircle(medallon, 0.6, _relleno(const Color(0xFF1E6B4E)));
 
-    if (!feliz) _lagrima(canvas, const Offset(9.5, 17.5), lagrima);
+    if (!feliz && !encogido) {
+      _lagrima(canvas, const Offset(9.5, 17.5), lagrima);
+    }
     canvas.restore();
   }
 
@@ -453,16 +503,25 @@ class PintorPinguino extends CustomPainter {
   bool shouldRepaint(PintorPinguino anterior) =>
       anterior.feliz != feliz ||
       anterior.aleteo != aleteo ||
-      anterior.lagrima != lagrima;
+      anterior.lagrima != lagrima ||
+      anterior.encogido != encogido;
 }
 
 /// El rey de hielo y su pingüino en la tarjeta del ELO del Reino Helado:
 /// si subió brincan festejando con los brazos arriba; si bajó se quedan
 /// cabizbajos, llorando bajo una nubecita.
 class NpcsEloHelado extends StatelessWidget {
-  const NpcsEloHelado({super.key, required this.subio, required this.tiempo});
+  const NpcsEloHelado({
+    super.key,
+    required this.subio,
+    required this.tiempo,
+    this.igual = false,
+  });
 
   final bool subio;
+
+  /// El ELO no cambió: se encogen de hombros y dicen «Ni fu ni fa».
+  final bool igual;
 
   /// Segundos desde que empezó la animación.
   final double tiempo;
@@ -488,8 +547,13 @@ class NpcsEloHelado extends StatelessWidget {
   static double avanceLagrima(double tiempo, double fase) =>
       (tiempo * 0.9 + fase) % 1;
 
+  /// Cuánto suben los hombros al encogerse (0 a 1): sube y baja despacio.
+  static double encogimiento(double tiempo, double fase) =>
+      0.5 + 0.5 * math.sin(tiempo * 4 + fase);
+
   @override
   Widget build(BuildContext context) {
+    if (igual) return _daIgual();
     return SizedBox(
       key: Key(subio ? 'npcs-elo-helado-festejan' : 'npcs-elo-helado-tristes'),
       width: ancho,
@@ -543,4 +607,119 @@ class NpcsEloHelado extends StatelessWidget {
       ),
     );
   }
+
+  /// Encogidos de hombros, con el globito «Ni fu ni fa» arriba.
+  Widget _daIgual() {
+    return SizedBox(
+      key: const Key('npcs-elo-helado-da-igual'),
+      width: ancho,
+      height: alto,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Positioned(left: 34, top: 0, child: GloboDaIgual()),
+          Positioned(
+            left: 0,
+            bottom: 0,
+            child: CustomPaint(
+              key: const Key('rey-hielo'),
+              size: tamanoReyHielo,
+              painter: PintorReyHielo(
+                feliz: false,
+                encogido: true,
+                meneo: encogimiento(tiempo, 0),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 56,
+            bottom: 0,
+            child: CustomPaint(
+              key: const Key('pinguino'),
+              size: tamanoPinguino,
+              painter: PintorPinguino(
+                feliz: false,
+                encogido: true,
+                aleteo: encogimiento(tiempo, 0.8),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El globito de diálogo de los personajes cuando el ELO no cambió.
+class GloboDaIgual extends StatelessWidget {
+  const GloboDaIgual({super.key});
+
+  static const String texto = 'Ni fu ni fa';
+
+  /// Lo más ancho que puede ser.
+  static const double anchoMaximo = 62;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      key: const Key('globo-da-igual'),
+      painter: const _PintorGlobo(),
+      // Nunca más ancho que esto, para no tapar el texto de la tarjeta: si no
+      // cabe, la letra se achica.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: anchoMaximo),
+        child: const Padding(
+          padding: EdgeInsets.fromLTRB(7, 3, 7, 7),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              texto,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                fontStyle: FontStyle.italic,
+                color: Color(0xFF5A4A2A),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// El globo blanco con su colita abajo a la izquierda.
+class _PintorGlobo extends CustomPainter {
+  const _PintorGlobo();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cuerpo = RRect.fromLTRBR(
+      0,
+      0,
+      size.width,
+      size.height - 4,
+      const Radius.circular(8),
+    );
+    final globo = Path()
+      ..addRRect(cuerpo)
+      ..moveTo(8, size.height - 5)
+      ..lineTo(6, size.height)
+      ..lineTo(14, size.height - 5)
+      ..close();
+    canvas
+      ..drawShadow(globo, const Color(0x55000000), 2, false)
+      ..drawPath(globo, Paint()..color = Colors.white)
+      ..drawPath(
+        globo,
+        Paint()
+          ..color = const Color(0xFFCFC6B4)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_PintorGlobo anterior) => false;
 }

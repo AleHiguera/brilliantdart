@@ -4,10 +4,11 @@
 import 'package:brilliant_mobile/celebracion_elo.dart';
 import 'package:brilliant_mobile/datos_sala.dart';
 import 'package:brilliant_mobile/decoraciones.dart';
+import 'package:brilliant_mobile/npc_elo_fuego.dart';
 import 'package:brilliant_mobile/npcs_elo_helado.dart';
 import 'package:brilliant_mobile/panel_fin_compartido.dart';
 import 'package:brilliant_mobile/tema_mapa.dart';
-import 'package:brilliant_mobile/victoria_helado.dart';
+import 'package:brilliant_mobile/victoria_copa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -180,13 +181,12 @@ void main() {
       await pasar(tester, 5000);
 
       expect(victoria, findsNothing);
-      expect(find.byKey(const Key('victoria-helado-panel')), findsNothing);
+      expect(find.byKey(const Key('victoria-panel')), findsNothing);
     });
 
     testWidgets('En los otros mapas no hay copa', (tester) async {
       for (final tema in <TemaMapa?>[
         null,
-        TemaMapa.reinoDelFuego,
         TemaMapa.reinoDulce,
         TemaMapa.reinoSlime,
       ]) {
@@ -227,23 +227,26 @@ void main() {
 
   group('Unitarias: tiempos y dibujo de la copa', () {
     test('No se ve antes de la espera y crece hasta verse completa', () {
-      expect(VictoriaHelado.aparicion(1, 2.25), 0);
-      expect(VictoriaHelado.aparicion(2.25, 2.25), 0);
-      expect(VictoriaHelado.aparicion(2.5, 2.25), closeTo(0.5, 1e-9));
+      expect(VictoriaConCopa.aparicion(1, 2.25), 0);
+      expect(VictoriaConCopa.aparicion(2.25, 2.25), 0);
+      expect(VictoriaConCopa.aparicion(2.5, 2.25), closeTo(0.5, 1e-9));
       expect(
-        VictoriaHelado.aparicion(2.25 + VictoriaHelado.segundosAparicion, 2.25),
+        VictoriaConCopa.aparicion(
+          2.25 + VictoriaConCopa.segundosAparicion,
+          2.25,
+        ),
         1,
       );
-      expect(VictoriaHelado.aparicion(99, 2.25), 1);
+      expect(VictoriaConCopa.aparicion(99, 2.25), 1);
     });
 
     test('La copa sube como mucho 5 píxeles y al final baja a su lugar', () {
       for (var t = 0.0; t < 5; t += 0.01) {
-        expect(VictoriaHelado.alzada(t), inInclusiveRange(0, 5));
+        expect(VictoriaConCopa.alzada(t), inInclusiveRange(0, 5));
       }
-      expect(VictoriaHelado.alzada(VictoriaHelado.segundosFestejo), 0);
+      expect(VictoriaConCopa.alzada(VictoriaConCopa.segundosFestejo), 0);
       final alPrincipio = [
-        for (var t = 0.0; t < 0.6; t += 0.02) VictoriaHelado.alzada(t),
+        for (var t = 0.0; t < 0.6; t += 0.02) VictoriaConCopa.alzada(t),
       ];
       expect(alPrincipio.reduce((a, b) => a > b ? a : b), greaterThan(2));
     });
@@ -282,6 +285,119 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Widgets: la copa del Reino del Fuego', () {
+    setUp(() => Decoraciones.animadas = true);
+    tearDown(() => Decoraciones.animadas = false);
+
+    final Finder victoriaFuego = find.byKey(const Key('victoria-fuego'));
+
+    testWidgets('No sale mientras se anima el ELO', (tester) async {
+      await fin(tester, tema: TemaMapa.reinoDelFuego);
+      await pasar(tester, 2000);
+
+      expect(victoriaFuego, findsNothing);
+      expect(find.byKey(const Key('victoria-fuego-esperando')), findsOneWidget);
+    });
+
+    testWidgets('Al terminar el ELO, ella festeja con la copa en alto', (
+      tester,
+    ) async {
+      await fin(tester, tema: TemaMapa.reinoDelFuego);
+      await pasar(tester, CelebracionElo.duracionTotal.inMilliseconds + 700);
+
+      expect(victoriaFuego, findsOneWidget);
+      for (final clave in ['princesa-fuego-copa', 'copa-victoria']) {
+        expect(
+          find.descendant(of: victoriaFuego, matching: find.byKey(Key(clave))),
+          findsOneWidget,
+          reason: clave,
+        );
+      }
+      final princesa =
+          tester
+                  .widget<CustomPaint>(
+                    find.byKey(const Key('princesa-fuego-copa')),
+                  )
+                  .painter!
+              as PintorPrincesaFuego;
+      expect(princesa.feliz, isTrue);
+      expect(princesa.copaEnAlto, isTrue);
+      expect(find.text('¡Victoria!'), findsOneWidget);
+      expect(find.text('La copa del Reino del Fuego es tuya'), findsOneWidget);
+      // Ni el rey ni el pingüino.
+      expect(find.byKey(const Key('rey-hielo-copa')), findsNothing);
+    });
+
+    testWidgets('La copa queda en su mano, arriba a la derecha', (
+      tester,
+    ) async {
+      await fin(tester, tema: TemaMapa.reinoDelFuego, reducirMovimiento: true);
+
+      final copa = tester.getRect(find.byKey(const Key('copa-victoria')));
+      final ella = tester.getRect(find.byKey(const Key('princesa-fuego-copa')));
+      // La base de la copa está a la altura de la mano levantada.
+      final mano = Offset(
+        ella.left + PintorPrincesaFuego.manoDeLaCopa.dx / 100 * ella.width,
+        ella.top + PintorPrincesaFuego.manoDeLaCopa.dy / 194 * ella.height,
+      );
+      expect(copa.center.dx, closeTo(mano.dx, 1));
+      expect(copa.bottom, closeTo(mano.dy + 5, 1));
+      expect(copa.center.dx, greaterThan(ella.center.dx));
+    });
+
+    testWidgets('Si empaté, se comparte la copa', (tester) async {
+      await fin(
+        tester,
+        tema: TemaMapa.reinoDelFuego,
+        ganadores: const ['ana', 'luis'],
+      );
+      await pasar(tester, 3500);
+
+      expect(
+        find.text('Compartes la copa del Reino del Fuego'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Si no gané, no hay copa', (tester) async {
+      await fin(
+        tester,
+        tema: TemaMapa.reinoDelFuego,
+        ganadores: const ['luis'],
+      );
+      await pasar(tester, 5000);
+
+      expect(victoriaFuego, findsNothing);
+      expect(find.byKey(const Key('victoria-panel')), findsNothing);
+    });
+
+    testWidgets('Al final se queda quieta con la copa en alto', (tester) async {
+      await fin(tester, tema: TemaMapa.reinoDelFuego);
+      await pasar(tester, 8000);
+
+      expect(victoriaFuego, findsOneWidget);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+  });
+
+  group('Unitarias: quién tiene copa', () {
+    test('El Reino Helado y el del Fuego; los demás, no', () {
+      expect(VictoriaConCopa.tieneCopa(NpcsElo.reyYPinguino), isTrue);
+      expect(VictoriaConCopa.tieneCopa(NpcsElo.princesaFuego), isTrue);
+      expect(VictoriaConCopa.tieneCopa(NpcsElo.monito), isFalse);
+    });
+
+    test('Con la copa en alto se vuelve a pintar', () {
+      const sinCopa = PintorPrincesaFuego(feliz: true);
+      expect(
+        sinCopa.shouldRepaint(
+          const PintorPrincesaFuego(feliz: true, copaEnAlto: true),
+        ),
+        isTrue,
+      );
     });
   });
 }

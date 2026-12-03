@@ -6,6 +6,7 @@ import 'package:brilliant_mobile/datos_sala.dart';
 import 'package:brilliant_mobile/decoraciones.dart';
 import 'package:brilliant_mobile/etiqueta_elo.dart';
 import 'package:brilliant_mobile/lluvia_monedas.dart';
+import 'package:brilliant_mobile/npc_elo_fuego.dart';
 import 'package:brilliant_mobile/npcs_elo_helado.dart';
 import 'package:brilliant_mobile/pintores_npc.dart';
 import 'package:brilliant_mobile/colores_texto.dart';
@@ -15,7 +16,8 @@ import 'package:brilliant_mobile/tema_mapa.dart';
 /// brotan monedas y el número sube contando; si bajó, un personajito triste
 /// bajo su nubecita y el número baja; si quedó igual, no se muestra nada.
 /// En el Reino Helado, en vez de la moneda y el personajito salen el rey de
-/// hielo y su pingüino, festejando o tristes.
+/// hielo y su pingüino, festejando o tristes; en el Reino del Fuego, la
+/// princesa de fuego.
 class CelebracionElo extends StatefulWidget {
   const CelebracionElo({super.key, required this.resultado});
 
@@ -100,9 +102,16 @@ class _CelebracionEloState extends State<CelebracionElo>
   @override
   Widget build(BuildContext context) {
     final resultado = widget.resultado;
-    if (resultado.cambio == 0) return const SizedBox.shrink();
+    final npcs = TemaMapa.maybeOf(context)?.npcsElo ?? NpcsElo.monito;
+    if (resultado.cambio == 0) {
+      // Si el mapa tiene personajes, dicen que no pasó nada; si no, nada.
+      return npcs == NpcsElo.monito
+          ? const SizedBox.shrink()
+          : _daIgual(npcs, resultado.despues);
+    }
     final subio = resultado.cambio > 0;
-    final helado = TemaMapa.maybeOf(context)?.npcsElo == NpcsElo.reyYPinguino;
+    final helado = npcs == NpcsElo.reyYPinguino;
+    final fuego = npcs == NpcsElo.princesaFuego;
     final valor = eloContado(resultado.antes, resultado.despues, _avanceConteo);
 
     return Container(
@@ -148,6 +157,34 @@ class _CelebracionEloState extends State<CelebracionElo>
                         ),
                       ),
                     ),
+                ],
+              ),
+            )
+          else if (fuego)
+            // En el Reino del Fuego festeja (o llora) la princesa de fuego.
+            SizedBox(
+              width: NpcEloFuego.ancho,
+              height: NpcEloFuego.alto,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (subio && _animada)
+                    // Las monedas brotan por detrás de ella: salen a su
+                    // alrededor sin taparle la cara ni el texto.
+                    Positioned(
+                      left: 32,
+                      top: 50,
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          key: const Key('monedas'),
+                          painter: PintorLluviaMonedas(
+                            _monedas.monedas,
+                            tiempo: _tiempo,
+                          ),
+                        ),
+                      ),
+                    ),
+                  NpcEloFuego(subio: subio, tiempo: _tiempo),
                 ],
               ),
             )
@@ -242,6 +279,88 @@ class _CelebracionEloState extends State<CelebracionElo>
               ),
               child: CambioElo(cambio: resultado.cambio, tamanoLetra: 18),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El ELO no cambió: una tarjeta tranquila donde los personajes del mapa se
+/// encogen de hombros diciendo «Ni fu ni fa».
+extension on _CelebracionEloState {
+  Widget _daIgual(NpcsElo npcs, int elo) {
+    return Container(
+      key: const Key('elo-igual'),
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF7F4EC), Color(0xFFE9E3D5)],
+        ),
+        border: Border.all(color: const Color(0xFFCFC6B4)),
+      ),
+      child: Row(
+        children: [
+          if (npcs == NpcsElo.princesaFuego)
+            NpcEloFuego(subio: false, igual: true, tiempo: _tiempo)
+          else
+            NpcsEloHelado(subio: false, igual: true, tiempo: _tiempo),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Tu ELO no cambió',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF5A4A2A),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text.rich(
+                  key: const Key('elo-contador'),
+                  TextSpan(
+                    children: [
+                      const TextSpan(
+                        text: 'ELO ',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: ColoresTexto.secundario,
+                        ),
+                      ),
+                      TextSpan(
+                        text: '$elo',
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF2A2620),
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            key: const Key('elo-cambio-animado'),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(color: Color(0x22000000), blurRadius: 4),
+              ],
+            ),
+            child: const CambioElo(cambio: 0, tamanoLetra: 18),
           ),
         ],
       ),

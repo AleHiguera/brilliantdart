@@ -3,18 +3,29 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:brilliant_mobile/decoraciones.dart';
+import 'package:brilliant_mobile/npc_elo_fuego.dart';
 import 'package:brilliant_mobile/npcs_elo_helado.dart';
+import 'package:brilliant_mobile/tema_mapa.dart' show NpcsElo;
 
-/// Al ganar una partida en el Reino Helado, después de la animación del ELO,
-/// el rey de hielo y su pingüino levantan juntos la copa de la victoria entre
-/// destellos. Aparece creciendo poco a poco para no empujar de golpe lo de
-/// abajo.
-class VictoriaHelado extends StatefulWidget {
-  const VictoriaHelado({
+/// Al ganar una partida, después de la animación del ELO, los personajes del
+/// mapa entregan la copa de la victoria entre destellos: en el Reino Helado
+/// la levantan juntos el rey de hielo y su pingüino; en el Reino del Fuego la
+/// princesa de fuego la alza con una mano entre brasas. Aparece creciendo
+/// poco a poco para no empujar de golpe lo de abajo.
+class VictoriaConCopa extends StatefulWidget {
+  const VictoriaConCopa({
     super.key,
+    this.npcs = NpcsElo.reyYPinguino,
     this.espera = Duration.zero,
     this.empate = false,
   });
+
+  /// Quién entrega la copa: los personajes del mapa.
+  final NpcsElo npcs;
+
+  /// Los personajes que sí tienen escena con la copa.
+  static bool tieneCopa(NpcsElo npcs) =>
+      npcs == NpcsElo.reyYPinguino || npcs == NpcsElo.princesaFuego;
 
   /// Cuánto esperar antes de salir (lo que dura la animación del ELO).
   final Duration espera;
@@ -40,10 +51,10 @@ class VictoriaHelado extends StatefulWidget {
   }
 
   @override
-  State<VictoriaHelado> createState() => _VictoriaHeladoState();
+  State<VictoriaConCopa> createState() => _VictoriaConCopaState();
 }
 
-class _VictoriaHeladoState extends State<VictoriaHelado>
+class _VictoriaConCopaState extends State<VictoriaConCopa>
     with SingleTickerProviderStateMixin {
   late final Ticker _reloj = createTicker(_avanzar);
   Duration _anterior = Duration.zero;
@@ -55,8 +66,8 @@ class _VictoriaHeladoState extends State<VictoriaHelado>
   double get _espera => widget.espera.inMilliseconds / 1000;
   double get _fin =>
       _espera +
-      VictoriaHelado.segundosAparicion +
-      VictoriaHelado.segundosFestejo;
+      VictoriaConCopa.segundosAparicion +
+      VictoriaConCopa.segundosFestejo;
 
   @override
   void didChangeDependencies() {
@@ -91,9 +102,15 @@ class _VictoriaHeladoState extends State<VictoriaHelado>
 
   @override
   Widget build(BuildContext context) {
-    final aparicion = VictoriaHelado.aparicion(_tiempo, _espera);
+    final aparicion = VictoriaConCopa.aparicion(_tiempo, _espera);
+    final fuego = widget.npcs == NpcsElo.princesaFuego;
+    final reino = fuego ? 'Reino del Fuego' : 'Reino Helado';
     if (aparicion == 0) {
-      return const SizedBox.shrink(key: Key('victoria-helado-esperando'));
+      return SizedBox.shrink(
+        key: Key(
+          fuego ? 'victoria-fuego-esperando' : 'victoria-helado-esperando',
+        ),
+      );
     }
     // Segundos de fiesta desde que empezó a salir.
     final fiesta = math.max(0.0, _tiempo - _espera);
@@ -106,23 +123,28 @@ class _VictoriaHeladoState extends State<VictoriaHelado>
         child: Transform.scale(
           scale: 0.6 + 0.4 * crece,
           child: Container(
-            key: const Key('victoria-helado'),
+            key: Key(fuego ? 'victoria-fuego' : 'victoria-helado'),
             width: double.infinity,
             margin: const EdgeInsets.only(top: 10),
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFE6F4FF), Color(0xFFFFF3C4)],
+                colors: fuego
+                    ? const [Color(0xFFFFE1CC), Color(0xFFFFF3C4)]
+                    : const [Color(0xFFE6F4FF), Color(0xFFFFF3C4)],
               ),
               border: Border.all(color: const Color(0xFFE5B83B), width: 1.5),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _EscenaCopa(fiesta: fiesta),
+                if (fuego)
+                  _EscenaCopaFuego(fiesta: fiesta)
+                else
+                  _EscenaCopa(fiesta: fiesta),
                 const SizedBox(height: 6),
                 const Text(
                   '¡Victoria!',
@@ -134,14 +156,16 @@ class _VictoriaHeladoState extends State<VictoriaHelado>
                 ),
                 Text(
                   widget.empate
-                      ? 'Compartes la copa del Reino Helado'
-                      : 'La copa del Reino Helado es tuya',
-                  key: const Key('victoria-helado-texto'),
+                      ? 'Compartes la copa del $reino'
+                      : 'La copa del $reino es tuya',
+                  key: const Key('victoria-texto'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F3FA8),
+                    color: fuego
+                        ? const Color(0xFFB23A12)
+                        : const Color(0xFF1F3FA8),
                   ),
                 ),
               ],
@@ -167,14 +191,14 @@ class _EscenaCopa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duraFestejo = fiesta < VictoriaHelado.segundosFestejo;
-    final alzada = VictoriaHelado.alzada(fiesta);
+    final duraFestejo = fiesta < VictoriaConCopa.segundosFestejo;
+    final alzada = VictoriaConCopa.alzada(fiesta);
     // Los brincos se calman igual que la copa.
     double brinco(double fase) => duraFestejo
         ? NpcsEloHelado.alturaSalto(
             fiesta *
                 NpcsEloHelado.duracionFestejo /
-                VictoriaHelado.segundosFestejo,
+                VictoriaConCopa.segundosFestejo,
             fase,
           )
         : 0;
@@ -224,6 +248,90 @@ class _EscenaCopa extends StatelessWidget {
                 feliz: true,
                 aleteo: duraFestejo ? NpcsEloHelado.meneo(fiesta, 1.3) : 0,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// La princesa de fuego festeja con la copa en alto en la mano derecha y
+/// saluda con la izquierda, entre brasas y destellos.
+class _EscenaCopaFuego extends StatelessWidget {
+  const _EscenaCopaFuego({required this.fiesta});
+
+  /// Segundos de festejo.
+  final double fiesta;
+
+  static const double ancho = 96;
+  static const double alto = 116;
+
+  /// Dónde va ella dentro de la escena.
+  static const double izquierda = 14;
+
+  /// Qué tan grande va la copa respecto a sus medidas.
+  static const double escalaCopa = 0.84;
+
+  @override
+  Widget build(BuildContext context) {
+    final duraFestejo = fiesta < VictoriaConCopa.segundosFestejo;
+    final alzada = VictoriaConCopa.alzada(fiesta);
+    final brinco = duraFestejo
+        ? NpcsEloHelado.alturaSalto(
+            fiesta *
+                NpcsEloHelado.duracionFestejo /
+                VictoriaConCopa.segundosFestejo,
+            0.6,
+          )
+        : 0.0;
+    // La mano que sostiene la copa, ya en la escena.
+    final mano = Offset(
+      izquierda + PintorPrincesaFuego.manoDeLaCopa.dx / 100 * 52,
+      PintorPrincesaFuego.manoDeLaCopa.dy / 194 * 101,
+    );
+    final copa = Size(36 * escalaCopa, 42 * escalaCopa);
+    final arribaDeElla = alto - tamanoPrincesaFuego.height - brinco;
+
+    return SizedBox(
+      width: ancho,
+      height: alto,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              key: const Key('brasas-copa'),
+              painter: PintorBrasasFestejo(tiempo: fiesta),
+            ),
+          ),
+          Positioned.fill(
+            child: CustomPaint(
+              key: const Key('destellos-copa'),
+              painter: PintorDestellos(tiempo: fiesta),
+            ),
+          ),
+          Positioned(
+            left: izquierda,
+            bottom: brinco,
+            child: CustomPaint(
+              key: const Key('princesa-fuego-copa'),
+              size: tamanoPrincesaFuego,
+              painter: PintorPrincesaFuego(
+                feliz: true,
+                copaEnAlto: true,
+                meneo: duraFestejo ? NpcsEloHelado.meneo(fiesta, 0.6) : 0,
+              ),
+            ),
+          ),
+          // La copa en alto: su base descansa en la mano de ella.
+          Positioned(
+            left: mano.dx - copa.width / 2,
+            top: arribaDeElla + mano.dy - copa.height + 5 - alzada,
+            child: CustomPaint(
+              key: const Key('copa-victoria'),
+              size: copa,
+              painter: const PintorCopa(),
             ),
           ),
         ],

@@ -269,9 +269,11 @@ void main() {
   });
 
   group('Unitarias: el rey de hielo y su pingüino en el ELO', () {
-    test('Solo el Reino Helado los tiene; los demás, el personajito', () {
+    test('Solo el Reino Helado los tiene', () {
       expect(TemaMapa.reinoHelado.npcsElo, NpcsElo.reyYPinguino);
-      for (final n in [2, 3, 4, 5]) {
+      // El Reino del Fuego tiene a su princesa (ver reino_fuego_test).
+      expect(TemaMapa.de(2).npcsElo, NpcsElo.princesaFuego);
+      for (final n in [3, 4, 5]) {
         expect(TemaMapa.de(n).npcsElo, NpcsElo.monito, reason: 'Mapa $n');
       }
     });
