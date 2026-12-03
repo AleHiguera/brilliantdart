@@ -272,7 +272,7 @@ void main() {
       expect(TemaMapa.reinoDulce.npcsElo, NpcsElo.princesaYMentita);
       expect(TemaMapa.reinoHelado.npcsElo, NpcsElo.reyYPinguino);
       expect(TemaMapa.reinoDelFuego.npcsElo, NpcsElo.princesaFuego);
-      expect(TemaMapa.reinoSlime.npcsElo, NpcsElo.monito);
+      expect(TemaMapa.reinoSlime.npcsElo, NpcsElo.princesaSlime);
       expect(VictoriaConCopa.tieneCopa(NpcsElo.princesaYMentita), isTrue);
     });
 

@@ -53,6 +53,10 @@ enum NpcsElo {
   /// La princesa de chicle y el mayordomo de menta: festejan si subió y se
   /// ponen tristes si bajó.
   princesaYMentita,
+
+  /// La princesa de slime: brinca si subió; si bajó se aplasta, como
+  /// derritiéndose, y llora.
+  princesaSlime,
 }
 
 /// Cómo se ve cada mapa: su nombre y, si tiene, su temática (fondo, colores de
@@ -281,6 +285,7 @@ class TemaMapa {
     ),
     particulas: ParticulasMapa.slime,
     indicador: IndicadorIniciales.gota,
+    npcsElo: NpcsElo.princesaSlime,
     icono: Icons.water_drop,
     colorIcono: ColoresSlime.verde,
     colorCielo: Color(0xFF7D7A3C),

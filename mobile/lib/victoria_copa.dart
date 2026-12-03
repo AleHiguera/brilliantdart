@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:brilliant_mobile/decoraciones.dart';
 import 'package:brilliant_mobile/npc_elo_fuego.dart';
+import 'package:brilliant_mobile/npc_elo_slime.dart';
 import 'package:brilliant_mobile/npcs_elo_dulce.dart';
 import 'package:brilliant_mobile/npcs_elo_helado.dart';
 import 'package:brilliant_mobile/tema_mapa.dart' show NpcsElo;
@@ -105,10 +106,13 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
     final aparicion = VictoriaConCopa.aparicion(_tiempo, _espera);
     final fuego = widget.npcs == NpcsElo.princesaFuego;
     final dulce = widget.npcs == NpcsElo.princesaYMentita;
+    final slime = widget.npcs == NpcsElo.princesaSlime;
     final (reino, sufijo) = fuego
         ? ('Reino del Fuego', 'fuego')
         : dulce
         ? ('Reino Dulce', 'dulce')
+        : slime
+        ? ('Reino de Slime', 'slime')
         : ('Reino Helado', 'helado');
     if (aparicion == 0) {
       return SizedBox.shrink(key: Key('victoria-$sufijo-esperando'));
@@ -137,6 +141,8 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
                     ? const [Color(0xFFFFE1CC), Color(0xFFFFF3C4)]
                     : dulce
                     ? const [Color(0xFFFFE0F0), Color(0xFFFFF3C4)]
+                    : slime
+                    ? const [Color(0xFFEAF6C8), Color(0xFFFFF3C4)]
                     : const [Color(0xFFE6F4FF), Color(0xFFFFF3C4)],
               ),
               border: Border.all(color: const Color(0xFFE5B83B), width: 1.5),
@@ -148,6 +154,8 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
                   _EscenaCopaFuego(fiesta: fiesta)
                 else if (dulce)
                   _EscenaCopaDulce(fiesta: fiesta)
+                else if (slime)
+                  _EscenaCopaSlime(fiesta: fiesta)
                 else
                   _EscenaCopa(fiesta: fiesta),
                 const SizedBox(height: 6),
@@ -172,6 +180,8 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
                         ? const Color(0xFFB23A12)
                         : dulce
                         ? const Color(0xFFB3168A)
+                        : slime
+                        ? const Color(0xFF55741A)
                         : const Color(0xFF1F3FA8),
                   ),
                 ),
@@ -431,6 +441,85 @@ class _EscenaCopaDulce extends StatelessWidget {
           Positioned(
             left: base.dx - copa.width / 2,
             top: base.dy - copa.height - alzada,
+            child: CustomPaint(
+              key: const Key('copa-victoria'),
+              size: copa,
+              painter: const PintorCopa(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// La princesa de slime festeja con la copa en alto en su bracito derecho y
+/// saluda con el otro, entre destellos.
+class _EscenaCopaSlime extends StatelessWidget {
+  const _EscenaCopaSlime({required this.fiesta});
+
+  /// Segundos de festejo.
+  final double fiesta;
+
+  static const double ancho = 96;
+  static const double alto = 100;
+
+  /// Dónde va ella dentro de la escena.
+  static const double izquierda = 14;
+
+  /// Qué tan grande va la copa respecto a sus medidas.
+  static const double escalaCopa = 0.84;
+
+  @override
+  Widget build(BuildContext context) {
+    final duraFestejo = fiesta < VictoriaConCopa.segundosFestejo;
+    final alzada = VictoriaConCopa.alzada(fiesta);
+    final brinco = duraFestejo
+        ? NpcsEloHelado.alturaSalto(
+            fiesta *
+                NpcsEloHelado.duracionFestejo /
+                VictoriaConCopa.segundosFestejo,
+            0.4,
+          )
+        : 0.0;
+    // La punta del bracito que sostiene la copa, ya en la escena.
+    final mano = Offset(
+      izquierda +
+          PintorPrincesaSlime.manoDeLaCopa.dx / 100 * tamanoPrincesaSlime.width,
+      PintorPrincesaSlime.manoDeLaCopa.dy / 125 * tamanoPrincesaSlime.height,
+    );
+    final copa = Size(36 * escalaCopa, 42 * escalaCopa);
+    final arribaDeElla = alto - tamanoPrincesaSlime.height - brinco;
+
+    return SizedBox(
+      width: ancho,
+      height: alto,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              key: const Key('destellos-copa'),
+              painter: PintorDestellos(tiempo: fiesta),
+            ),
+          ),
+          Positioned(
+            left: izquierda,
+            bottom: brinco,
+            child: CustomPaint(
+              key: const Key('princesa-slime-copa'),
+              size: tamanoPrincesaSlime,
+              painter: PintorPrincesaSlime(
+                feliz: true,
+                copaEnAlto: true,
+                meneo: duraFestejo ? NpcsEloHelado.meneo(fiesta, 0.4) : 0,
+              ),
+            ),
+          ),
+          // La copa en alto: su base descansa en la punta del bracito.
+          Positioned(
+            left: mano.dx - copa.width / 2,
+            top: arribaDeElla + mano.dy - copa.height + 4 - alzada,
             child: CustomPaint(
               key: const Key('copa-victoria'),
               size: copa,

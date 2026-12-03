@@ -443,7 +443,7 @@ void main() {
     testWidgets('En los otros mapas sigue la moneda y el personajito', (
       tester,
     ) async {
-      for (final tema in <TemaMapa?>[null, TemaMapa.reinoSlime]) {
+      for (final tema in <TemaMapa?>[null]) {
         await mostrar(tester, gane, tema: tema);
         expect(
           pintadoCon<PintorMoneda>(),
@@ -690,7 +690,7 @@ void main() {
     testWidgets('En los mapas sin personajes sigue sin salir nada', (
       tester,
     ) async {
-      for (final tema in <TemaMapa?>[null, TemaMapa.reinoSlime]) {
+      for (final tema in <TemaMapa?>[null]) {
         await mostrar(tester, igual, tema: tema);
         expect(tarjeta(), findsNothing, reason: tema?.nombre ?? 'sin tema');
         expect(find.byKey(const Key('elo-contador')), findsNothing);

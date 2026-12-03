@@ -313,7 +313,8 @@ void main() {
       expect(TemaMapa.reinoDelFuego.npcsElo, NpcsElo.princesaFuego);
       expect(TemaMapa.reinoHelado.npcsElo, NpcsElo.reyYPinguino);
       // El Reino Dulce tiene los suyos (ver reino_dulce_npcs_widget_test).
-      for (final n in [4, 5]) {
+      // Los reinos Dulce y de Slime tienen los suyos (ver sus pruebas).
+      for (final n in [5]) {
         expect(TemaMapa.de(n).npcsElo, NpcsElo.monito, reason: 'Mapa $n');
       }
     });
