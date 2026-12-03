@@ -49,6 +49,10 @@ enum NpcsElo {
   /// La princesa de fuego: brinca entre brasas si subió; si bajó, su llama se
   /// apaga un poco y llora bajo la nubecita.
   princesaFuego,
+
+  /// La princesa de chicle y el mayordomo de menta: festejan si subió y se
+  /// ponen tristes si bajó.
+  princesaYMentita,
 }
 
 /// Cómo se ve cada mapa: su nombre y, si tiene, su temática (fondo, colores de
@@ -240,6 +244,7 @@ class TemaMapa {
     ),
     particulas: ParticulasMapa.dulces,
     indicador: IndicadorIniciales.menta,
+    npcsElo: NpcsElo.princesaYMentita,
     icono: Icons.icecream,
     colorIcono: ColoresDulce.rosa,
     colorCielo: Color(0xFFA6DDE3),

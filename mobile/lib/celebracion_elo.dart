@@ -7,6 +7,7 @@ import 'package:brilliant_mobile/decoraciones.dart';
 import 'package:brilliant_mobile/etiqueta_elo.dart';
 import 'package:brilliant_mobile/lluvia_monedas.dart';
 import 'package:brilliant_mobile/npc_elo_fuego.dart';
+import 'package:brilliant_mobile/npcs_elo_dulce.dart';
 import 'package:brilliant_mobile/npcs_elo_helado.dart';
 import 'package:brilliant_mobile/pintores_npc.dart';
 import 'package:brilliant_mobile/colores_texto.dart';
@@ -112,6 +113,7 @@ class _CelebracionEloState extends State<CelebracionElo>
     final subio = resultado.cambio > 0;
     final helado = npcs == NpcsElo.reyYPinguino;
     final fuego = npcs == NpcsElo.princesaFuego;
+    final dulce = npcs == NpcsElo.princesaYMentita;
     final valor = eloContado(resultado.antes, resultado.despues, _avanceConteo);
 
     return Container(
@@ -157,6 +159,33 @@ class _CelebracionEloState extends State<CelebracionElo>
                         ),
                       ),
                     ),
+                ],
+              ),
+            )
+          else if (dulce)
+            // En el Reino Dulce festejan (o lloran) la princesa y su mayordomo.
+            SizedBox(
+              width: NpcsEloDulce.ancho,
+              height: NpcsEloDulce.alto,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (subio && _animada)
+                    // Las monedas brotan por detrás de los dos.
+                    Positioned(
+                      left: 46,
+                      top: 46,
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          key: const Key('monedas'),
+                          painter: PintorLluviaMonedas(
+                            _monedas.monedas,
+                            tiempo: _tiempo,
+                          ),
+                        ),
+                      ),
+                    ),
+                  NpcsEloDulce(subio: subio, tiempo: _tiempo),
                 ],
               ),
             )
@@ -307,6 +336,8 @@ extension on _CelebracionEloState {
         children: [
           if (npcs == NpcsElo.princesaFuego)
             NpcEloFuego(subio: false, igual: true, tiempo: _tiempo)
+          else if (npcs == NpcsElo.princesaYMentita)
+            NpcsEloDulce(subio: false, igual: true, tiempo: _tiempo)
           else
             NpcsEloHelado(subio: false, igual: true, tiempo: _tiempo),
           const SizedBox(width: 10),

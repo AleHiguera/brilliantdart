@@ -312,7 +312,8 @@ void main() {
     test('Solo el Reino del Fuego la tiene', () {
       expect(TemaMapa.reinoDelFuego.npcsElo, NpcsElo.princesaFuego);
       expect(TemaMapa.reinoHelado.npcsElo, NpcsElo.reyYPinguino);
-      for (final n in [3, 4, 5]) {
+      // El Reino Dulce tiene los suyos (ver reino_dulce_npcs_widget_test).
+      for (final n in [4, 5]) {
         expect(TemaMapa.de(n).npcsElo, NpcsElo.monito, reason: 'Mapa $n');
       }
     });

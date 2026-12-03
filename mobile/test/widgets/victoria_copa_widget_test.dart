@@ -185,11 +185,7 @@ void main() {
     });
 
     testWidgets('En los otros mapas no hay copa', (tester) async {
-      for (final tema in <TemaMapa?>[
-        null,
-        TemaMapa.reinoDulce,
-        TemaMapa.reinoSlime,
-      ]) {
+      for (final tema in <TemaMapa?>[null, TemaMapa.reinoSlime]) {
         await fin(tester, tema: tema);
         await pasar(tester, 3500);
         expect(victoria, findsNothing, reason: tema?.nombre ?? 'sin tema');

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:brilliant_mobile/decoraciones.dart';
 import 'package:brilliant_mobile/npc_elo_fuego.dart';
+import 'package:brilliant_mobile/npcs_elo_dulce.dart';
 import 'package:brilliant_mobile/npcs_elo_helado.dart';
 import 'package:brilliant_mobile/tema_mapa.dart' show NpcsElo;
 
@@ -24,8 +25,7 @@ class VictoriaConCopa extends StatefulWidget {
   final NpcsElo npcs;
 
   /// Los personajes que sí tienen escena con la copa.
-  static bool tieneCopa(NpcsElo npcs) =>
-      npcs == NpcsElo.reyYPinguino || npcs == NpcsElo.princesaFuego;
+  static bool tieneCopa(NpcsElo npcs) => npcs != NpcsElo.monito;
 
   /// Cuánto esperar antes de salir (lo que dura la animación del ELO).
   final Duration espera;
@@ -104,13 +104,14 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
   Widget build(BuildContext context) {
     final aparicion = VictoriaConCopa.aparicion(_tiempo, _espera);
     final fuego = widget.npcs == NpcsElo.princesaFuego;
-    final reino = fuego ? 'Reino del Fuego' : 'Reino Helado';
+    final dulce = widget.npcs == NpcsElo.princesaYMentita;
+    final (reino, sufijo) = fuego
+        ? ('Reino del Fuego', 'fuego')
+        : dulce
+        ? ('Reino Dulce', 'dulce')
+        : ('Reino Helado', 'helado');
     if (aparicion == 0) {
-      return SizedBox.shrink(
-        key: Key(
-          fuego ? 'victoria-fuego-esperando' : 'victoria-helado-esperando',
-        ),
-      );
+      return SizedBox.shrink(key: Key('victoria-$sufijo-esperando'));
     }
     // Segundos de fiesta desde que empezó a salir.
     final fiesta = math.max(0.0, _tiempo - _espera);
@@ -123,7 +124,7 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
         child: Transform.scale(
           scale: 0.6 + 0.4 * crece,
           child: Container(
-            key: Key(fuego ? 'victoria-fuego' : 'victoria-helado'),
+            key: Key('victoria-$sufijo'),
             width: double.infinity,
             margin: const EdgeInsets.only(top: 10),
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
@@ -134,6 +135,8 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
                 end: Alignment.bottomCenter,
                 colors: fuego
                     ? const [Color(0xFFFFE1CC), Color(0xFFFFF3C4)]
+                    : dulce
+                    ? const [Color(0xFFFFE0F0), Color(0xFFFFF3C4)]
                     : const [Color(0xFFE6F4FF), Color(0xFFFFF3C4)],
               ),
               border: Border.all(color: const Color(0xFFE5B83B), width: 1.5),
@@ -143,6 +146,8 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
               children: [
                 if (fuego)
                   _EscenaCopaFuego(fiesta: fiesta)
+                else if (dulce)
+                  _EscenaCopaDulce(fiesta: fiesta)
                 else
                   _EscenaCopa(fiesta: fiesta),
                 const SizedBox(height: 6),
@@ -165,6 +170,8 @@ class _VictoriaConCopaState extends State<VictoriaConCopa>
                     fontWeight: FontWeight.w600,
                     color: fuego
                         ? const Color(0xFFB23A12)
+                        : dulce
+                        ? const Color(0xFFB3168A)
                         : const Color(0xFF1F3FA8),
                   ),
                 ),
@@ -328,6 +335,102 @@ class _EscenaCopaFuego extends StatelessWidget {
           Positioned(
             left: mano.dx - copa.width / 2,
             top: arribaDeElla + mano.dy - copa.height + 5 - alzada,
+            child: CustomPaint(
+              key: const Key('copa-victoria'),
+              size: copa,
+              painter: const PintorCopa(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// La princesa de chicle a la izquierda y el mayordomo de menta a la derecha
+/// levantan juntos la copa: ella con la mano derecha y él con la izquierda.
+class _EscenaCopaDulce extends StatelessWidget {
+  const _EscenaCopaDulce({required this.fiesta});
+
+  /// Segundos de festejo.
+  final double fiesta;
+
+  static const double ancho = 104;
+  static const double alto = 100;
+
+  /// Dónde va cada uno dentro de la escena.
+  static const double izquierdaElla = 4;
+  static const double izquierdaEl = 56;
+
+  /// Qué tan grande va la copa respecto a sus medidas.
+  static const double escalaCopa = 0.84;
+
+  @override
+  Widget build(BuildContext context) {
+    final duraFestejo = fiesta < VictoriaConCopa.segundosFestejo;
+    final alzada = VictoriaConCopa.alzada(fiesta);
+    final meneo = duraFestejo ? NpcsEloHelado.meneo(fiesta, 1.3) : 0.0;
+    // Las manos que sostienen la copa, ya en la escena (sin brincar: así la
+    // copa no se les escapa).
+    final manoElla = Offset(
+      izquierdaElla +
+          PintorPrincesaDulce.manoDeLaCopa.dx / 100 * tamanoPrincesaDulce.width,
+      alto -
+          tamanoPrincesaDulce.height +
+          PintorPrincesaDulce.manoDeLaCopa.dy /
+              200 *
+              tamanoPrincesaDulce.height,
+    );
+    final manoEl = Offset(
+      izquierdaEl + PintorMentita.manoDeLaCopa.dx / 100 * tamanoMentita.width,
+      alto -
+          tamanoMentita.height +
+          PintorMentita.manoDeLaCopa.dy / 140 * tamanoMentita.height,
+    );
+    final copa = Size(36 * escalaCopa, 42 * escalaCopa);
+    // La base de la copa, entre las dos manos.
+    final base = Offset(
+      (manoElla.dx + manoEl.dx) / 2,
+      math.min(manoElla.dy, manoEl.dy) + 3,
+    );
+
+    return SizedBox(
+      width: ancho,
+      height: alto,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              key: const Key('destellos-copa'),
+              painter: PintorDestellos(tiempo: fiesta),
+            ),
+          ),
+          Positioned(
+            left: izquierdaElla,
+            bottom: 0,
+            child: CustomPaint(
+              key: const Key('princesa-dulce-copa'),
+              size: tamanoPrincesaDulce,
+              painter: const PintorPrincesaDulce(feliz: true, copaEnAlto: true),
+            ),
+          ),
+          Positioned(
+            left: izquierdaEl,
+            bottom: 0,
+            child: CustomPaint(
+              key: const Key('mentita-copa'),
+              size: tamanoMentita,
+              painter: PintorMentita(
+                feliz: true,
+                copaEnAlto: true,
+                meneo: meneo,
+              ),
+            ),
+          ),
+          Positioned(
+            left: base.dx - copa.width / 2,
+            top: base.dy - copa.height - alzada,
             child: CustomPaint(
               key: const Key('copa-victoria'),
               size: copa,
